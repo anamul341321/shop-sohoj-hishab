@@ -21,7 +21,7 @@ export function BottomNav() {
           const Icon = it.icon;
           if (it.highlight) {
             return (
-              <Link key={it.to} to={it.to} className="flex flex-col items-center justify-center -mt-6">
+              <Link key={it.to} to={it.to as any} className="flex flex-col items-center justify-center -mt-6">
                 <span className={cn(
                   "h-14 w-14 rounded-full bg-gradient-primary shadow-glow flex items-center justify-center transition-transform",
                   active && "scale-110"
