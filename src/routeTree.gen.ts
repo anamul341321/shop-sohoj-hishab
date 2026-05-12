@@ -14,6 +14,7 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppScanRouteImport } from './routes/_app/scan'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
+import { Route as AppBankingRouteImport } from './routes/_app/banking'
 import { Route as AppProductsIndexRouteImport } from './routes/_app/products.index'
 import { Route as AppProductsAddRouteImport } from './routes/_app/products.add'
 import { Route as AppProductsIdRouteImport } from './routes/_app/products.$id'
@@ -42,6 +43,11 @@ const AppDashboardRoute = AppDashboardRouteImport.update({
   path: '/dashboard',
   getParentRoute: () => AppRoute,
 } as any)
+const AppBankingRoute = AppBankingRouteImport.update({
+  id: '/banking',
+  path: '/banking',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppProductsIndexRoute = AppProductsIndexRouteImport.update({
   id: '/products/',
   path: '/products/',
@@ -61,6 +67,7 @@ const AppProductsIdRoute = AppProductsIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/banking': typeof AppBankingRoute
   '/dashboard': typeof AppDashboardRoute
   '/scan': typeof AppScanRoute
   '/products/$id': typeof AppProductsIdRoute
@@ -70,6 +77,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/banking': typeof AppBankingRoute
   '/dashboard': typeof AppDashboardRoute
   '/scan': typeof AppScanRoute
   '/products/$id': typeof AppProductsIdRoute
@@ -81,6 +89,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
   '/auth': typeof AuthRoute
+  '/_app/banking': typeof AppBankingRoute
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/scan': typeof AppScanRoute
   '/_app/products/$id': typeof AppProductsIdRoute
@@ -92,6 +101,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/banking'
     | '/dashboard'
     | '/scan'
     | '/products/$id'
@@ -101,6 +111,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/banking'
     | '/dashboard'
     | '/scan'
     | '/products/$id'
@@ -111,6 +122,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_app'
     | '/auth'
+    | '/_app/banking'
     | '/_app/dashboard'
     | '/_app/scan'
     | '/_app/products/$id'
@@ -161,6 +173,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppDashboardRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/banking': {
+      id: '/_app/banking'
+      path: '/banking'
+      fullPath: '/banking'
+      preLoaderRoute: typeof AppBankingRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/products/': {
       id: '/_app/products/'
       path: '/products'
@@ -186,6 +205,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppBankingRoute: typeof AppBankingRoute
   AppDashboardRoute: typeof AppDashboardRoute
   AppScanRoute: typeof AppScanRoute
   AppProductsIdRoute: typeof AppProductsIdRoute
@@ -194,6 +214,7 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppBankingRoute: AppBankingRoute,
   AppDashboardRoute: AppDashboardRoute,
   AppScanRoute: AppScanRoute,
   AppProductsIdRoute: AppProductsIdRoute,
