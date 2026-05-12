@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppSessionRouteImport } from './routes/_app/session'
 import { Route as AppScanRouteImport } from './routes/_app/scan'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
 import { Route as AppCashRouteImport } from './routes/_app/cash'
@@ -34,6 +35,11 @@ const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppSessionRoute = AppSessionRouteImport.update({
+  id: '/session',
+  path: '/session',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppScanRoute = AppScanRouteImport.update({
   id: '/scan',
@@ -84,6 +90,7 @@ export interface FileRoutesByFullPath {
   '/cash': typeof AppCashRoute
   '/dashboard': typeof AppDashboardRoute
   '/scan': typeof AppScanRoute
+  '/session': typeof AppSessionRoute
   '/products/$id': typeof AppProductsIdRoute
   '/products/add': typeof AppProductsAddRoute
   '/products/': typeof AppProductsIndexRoute
@@ -96,6 +103,7 @@ export interface FileRoutesByTo {
   '/cash': typeof AppCashRoute
   '/dashboard': typeof AppDashboardRoute
   '/scan': typeof AppScanRoute
+  '/session': typeof AppSessionRoute
   '/products/$id': typeof AppProductsIdRoute
   '/products/add': typeof AppProductsAddRoute
   '/products': typeof AppProductsIndexRoute
@@ -110,6 +118,7 @@ export interface FileRoutesById {
   '/_app/cash': typeof AppCashRoute
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/scan': typeof AppScanRoute
+  '/_app/session': typeof AppSessionRoute
   '/_app/products/$id': typeof AppProductsIdRoute
   '/_app/products/add': typeof AppProductsAddRoute
   '/_app/products/': typeof AppProductsIndexRoute
@@ -124,6 +133,7 @@ export interface FileRouteTypes {
     | '/cash'
     | '/dashboard'
     | '/scan'
+    | '/session'
     | '/products/$id'
     | '/products/add'
     | '/products/'
@@ -136,6 +146,7 @@ export interface FileRouteTypes {
     | '/cash'
     | '/dashboard'
     | '/scan'
+    | '/session'
     | '/products/$id'
     | '/products/add'
     | '/products'
@@ -149,6 +160,7 @@ export interface FileRouteTypes {
     | '/_app/cash'
     | '/_app/dashboard'
     | '/_app/scan'
+    | '/_app/session'
     | '/_app/products/$id'
     | '/_app/products/add'
     | '/_app/products/'
@@ -182,6 +194,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_app/session': {
+      id: '/_app/session'
+      path: '/session'
+      fullPath: '/session'
+      preLoaderRoute: typeof AppSessionRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/scan': {
       id: '/_app/scan'
@@ -248,6 +267,7 @@ interface AppRouteChildren {
   AppCashRoute: typeof AppCashRoute
   AppDashboardRoute: typeof AppDashboardRoute
   AppScanRoute: typeof AppScanRoute
+  AppSessionRoute: typeof AppSessionRoute
   AppProductsIdRoute: typeof AppProductsIdRoute
   AppProductsAddRoute: typeof AppProductsAddRoute
   AppProductsIndexRoute: typeof AppProductsIndexRoute
@@ -259,6 +279,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCashRoute: AppCashRoute,
   AppDashboardRoute: AppDashboardRoute,
   AppScanRoute: AppScanRoute,
+  AppSessionRoute: AppSessionRoute,
   AppProductsIdRoute: AppProductsIdRoute,
   AppProductsAddRoute: AppProductsAddRoute,
   AppProductsIndexRoute: AppProductsIndexRoute,
