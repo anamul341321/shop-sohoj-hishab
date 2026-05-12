@@ -14,6 +14,7 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppSessionRouteImport } from './routes/_app/session'
 import { Route as AppScanRouteImport } from './routes/_app/scan'
+import { Route as AppHistoryRouteImport } from './routes/_app/history'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
 import { Route as AppCashRouteImport } from './routes/_app/cash'
 import { Route as AppBankingRouteImport } from './routes/_app/banking'
@@ -21,6 +22,7 @@ import { Route as AppB2bRouteImport } from './routes/_app/b2b'
 import { Route as AppProductsIndexRouteImport } from './routes/_app/products.index'
 import { Route as AppProductsAddRouteImport } from './routes/_app/products.add'
 import { Route as AppProductsIdRouteImport } from './routes/_app/products.$id'
+import { Route as AppHistorySessionIdRouteImport } from './routes/_app/history.$sessionId'
 
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
@@ -44,6 +46,11 @@ const AppSessionRoute = AppSessionRouteImport.update({
 const AppScanRoute = AppScanRouteImport.update({
   id: '/scan',
   path: '/scan',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppHistoryRoute = AppHistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
   getParentRoute: () => AppRoute,
 } as any)
 const AppDashboardRoute = AppDashboardRouteImport.update({
@@ -81,6 +88,11 @@ const AppProductsIdRoute = AppProductsIdRouteImport.update({
   path: '/products/$id',
   getParentRoute: () => AppRoute,
 } as any)
+const AppHistorySessionIdRoute = AppHistorySessionIdRouteImport.update({
+  id: '/$sessionId',
+  path: '/$sessionId',
+  getParentRoute: () => AppHistoryRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -89,8 +101,10 @@ export interface FileRoutesByFullPath {
   '/banking': typeof AppBankingRoute
   '/cash': typeof AppCashRoute
   '/dashboard': typeof AppDashboardRoute
+  '/history': typeof AppHistoryRouteWithChildren
   '/scan': typeof AppScanRoute
   '/session': typeof AppSessionRoute
+  '/history/$sessionId': typeof AppHistorySessionIdRoute
   '/products/$id': typeof AppProductsIdRoute
   '/products/add': typeof AppProductsAddRoute
   '/products/': typeof AppProductsIndexRoute
@@ -102,8 +116,10 @@ export interface FileRoutesByTo {
   '/banking': typeof AppBankingRoute
   '/cash': typeof AppCashRoute
   '/dashboard': typeof AppDashboardRoute
+  '/history': typeof AppHistoryRouteWithChildren
   '/scan': typeof AppScanRoute
   '/session': typeof AppSessionRoute
+  '/history/$sessionId': typeof AppHistorySessionIdRoute
   '/products/$id': typeof AppProductsIdRoute
   '/products/add': typeof AppProductsAddRoute
   '/products': typeof AppProductsIndexRoute
@@ -117,8 +133,10 @@ export interface FileRoutesById {
   '/_app/banking': typeof AppBankingRoute
   '/_app/cash': typeof AppCashRoute
   '/_app/dashboard': typeof AppDashboardRoute
+  '/_app/history': typeof AppHistoryRouteWithChildren
   '/_app/scan': typeof AppScanRoute
   '/_app/session': typeof AppSessionRoute
+  '/_app/history/$sessionId': typeof AppHistorySessionIdRoute
   '/_app/products/$id': typeof AppProductsIdRoute
   '/_app/products/add': typeof AppProductsAddRoute
   '/_app/products/': typeof AppProductsIndexRoute
@@ -132,8 +150,10 @@ export interface FileRouteTypes {
     | '/banking'
     | '/cash'
     | '/dashboard'
+    | '/history'
     | '/scan'
     | '/session'
+    | '/history/$sessionId'
     | '/products/$id'
     | '/products/add'
     | '/products/'
@@ -145,8 +165,10 @@ export interface FileRouteTypes {
     | '/banking'
     | '/cash'
     | '/dashboard'
+    | '/history'
     | '/scan'
     | '/session'
+    | '/history/$sessionId'
     | '/products/$id'
     | '/products/add'
     | '/products'
@@ -159,8 +181,10 @@ export interface FileRouteTypes {
     | '/_app/banking'
     | '/_app/cash'
     | '/_app/dashboard'
+    | '/_app/history'
     | '/_app/scan'
     | '/_app/session'
+    | '/_app/history/$sessionId'
     | '/_app/products/$id'
     | '/_app/products/add'
     | '/_app/products/'
@@ -207,6 +231,13 @@ declare module '@tanstack/react-router' {
       path: '/scan'
       fullPath: '/scan'
       preLoaderRoute: typeof AppScanRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/history': {
+      id: '/_app/history'
+      path: '/history'
+      fullPath: '/history'
+      preLoaderRoute: typeof AppHistoryRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/dashboard': {
@@ -258,14 +289,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProductsIdRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/history/$sessionId': {
+      id: '/_app/history/$sessionId'
+      path: '/$sessionId'
+      fullPath: '/history/$sessionId'
+      preLoaderRoute: typeof AppHistorySessionIdRouteImport
+      parentRoute: typeof AppHistoryRoute
+    }
   }
 }
+
+interface AppHistoryRouteChildren {
+  AppHistorySessionIdRoute: typeof AppHistorySessionIdRoute
+}
+
+const AppHistoryRouteChildren: AppHistoryRouteChildren = {
+  AppHistorySessionIdRoute: AppHistorySessionIdRoute,
+}
+
+const AppHistoryRouteWithChildren = AppHistoryRoute._addFileChildren(
+  AppHistoryRouteChildren,
+)
 
 interface AppRouteChildren {
   AppB2bRoute: typeof AppB2bRoute
   AppBankingRoute: typeof AppBankingRoute
   AppCashRoute: typeof AppCashRoute
   AppDashboardRoute: typeof AppDashboardRoute
+  AppHistoryRoute: typeof AppHistoryRouteWithChildren
   AppScanRoute: typeof AppScanRoute
   AppSessionRoute: typeof AppSessionRoute
   AppProductsIdRoute: typeof AppProductsIdRoute
@@ -278,6 +329,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppBankingRoute: AppBankingRoute,
   AppCashRoute: AppCashRoute,
   AppDashboardRoute: AppDashboardRoute,
+  AppHistoryRoute: AppHistoryRouteWithChildren,
   AppScanRoute: AppScanRoute,
   AppSessionRoute: AppSessionRoute,
   AppProductsIdRoute: AppProductsIdRoute,
