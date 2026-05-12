@@ -23,6 +23,7 @@ export type Database = {
           note: string | null
           provider: string
           reference: string | null
+          session_id: string | null
           status: string
           txn_date: string
           updated_at: string
@@ -36,6 +37,7 @@ export type Database = {
           note?: string | null
           provider: string
           reference?: string | null
+          session_id?: string | null
           status?: string
           txn_date?: string
           updated_at?: string
@@ -49,9 +51,51 @@ export type Database = {
           note?: string | null
           provider?: string
           reference?: string | null
+          session_id?: string | null
           status?: string
           txn_date?: string
           updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "b2b_transactions_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "business_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      business_sessions: {
+        Row: {
+          closed_at: string | null
+          created_at: string
+          id: string
+          note: string | null
+          opened_at: string
+          session_date: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          closed_at?: string | null
+          created_at?: string
+          id?: string
+          note?: string | null
+          opened_at?: string
+          session_date?: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          closed_at?: string | null
+          created_at?: string
+          id?: string
+          note?: string | null
+          opened_at?: string
+          session_date?: string
+          status?: string
           user_id?: string
         }
         Relationships: []
@@ -62,6 +106,7 @@ export type Database = {
           created_at: string
           id: string
           note: string | null
+          session_id: string | null
           source: string
           user_id: string
         }
@@ -70,6 +115,7 @@ export type Database = {
           created_at?: string
           id?: string
           note?: string | null
+          session_id?: string | null
           source?: string
           user_id: string
         }
@@ -78,10 +124,19 @@ export type Database = {
           created_at?: string
           id?: string
           note?: string | null
+          session_id?: string | null
           source?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "cash_movements_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "business_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       mobile_banking_transactions: {
         Row: {
@@ -92,6 +147,7 @@ export type Database = {
           id: string
           note: string | null
           provider: string
+          session_id: string | null
           txn_date: string
           type: string
           user_id: string
@@ -104,6 +160,7 @@ export type Database = {
           id?: string
           note?: string | null
           provider: string
+          session_id?: string | null
           txn_date?: string
           type: string
           user_id: string
@@ -116,11 +173,20 @@ export type Database = {
           id?: string
           note?: string | null
           provider?: string
+          session_id?: string | null
           txn_date?: string
           type?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "mobile_banking_transactions_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "business_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       products: {
         Row: {
@@ -187,6 +253,107 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      sales: {
+        Row: {
+          buy_rate: number
+          created_at: string
+          id: string
+          note: string | null
+          payment_method: string
+          product_id: string | null
+          product_name: string
+          qty: number
+          sell_rate: number
+          session_id: string | null
+          sold_at: string
+          total: number
+          user_id: string
+        }
+        Insert: {
+          buy_rate?: number
+          created_at?: string
+          id?: string
+          note?: string | null
+          payment_method?: string
+          product_id?: string | null
+          product_name: string
+          qty?: number
+          sell_rate?: number
+          session_id?: string | null
+          sold_at?: string
+          total?: number
+          user_id: string
+        }
+        Update: {
+          buy_rate?: number
+          created_at?: string
+          id?: string
+          note?: string | null
+          payment_method?: string
+          product_id?: string | null
+          product_name?: string
+          qty?: number
+          sell_rate?: number
+          session_id?: string | null
+          sold_at?: string
+          total?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_product_id_fkey"
+            columns: ["product_id"]
+            isOneToOne: false
+            referencedRelation: "products"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "business_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      session_balances: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          kind: string
+          provider: string
+          session_id: string
+          user_id: string
+        }
+        Insert: {
+          amount?: number
+          created_at?: string
+          id?: string
+          kind: string
+          provider: string
+          session_id: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          kind?: string
+          provider?: string
+          session_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "session_balances_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "business_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
