@@ -4,7 +4,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { matchProduct } from "@/lib/match-product.functions";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Camera, Loader2, ScanLine, Eye, EyeOff, Package, RotateCcw, Image as ImageIcon, Pause, Play } from "lucide-react";
+import { Camera, Loader2, ScanLine, Eye, EyeOff, Package, RotateCcw, Image as ImageIcon, Pause, Play, ShoppingCart } from "lucide-react";
+import { SellDialog } from "@/components/SellDialog";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_app/scan")({
@@ -217,12 +218,17 @@ function ScanPage() {
             )}
           </Card>
 
+          <SellDialog
+            product={{ id: result.id, name: result.name, buy_rate: Number(result.buy_rate), sell_rate: Number(result.sell_rate), stock: Number(result.stock) }}
+            trigger={<Button className="w-full bg-gradient-primary h-12 text-base"><ShoppingCart className="h-5 w-5 mr-2" /> এই পণ্য বিক্রি করুন</Button>}
+          />
+
           <div className="grid grid-cols-2 gap-3">
             <Button variant="outline" onClick={() => { reset(); startCamera(); }}>
               <RotateCcw className="h-4 w-4 mr-1" /> আবার স্ক্যান
             </Button>
             <Link to="/products/$id" params={{ id: result.id }}>
-              <Button className="w-full bg-gradient-primary"><Package className="h-4 w-4 mr-1" /> বিস্তারিত</Button>
+              <Button variant="outline" className="w-full"><Package className="h-4 w-4 mr-1" /> বিস্তারিত</Button>
             </Link>
           </div>
         </>

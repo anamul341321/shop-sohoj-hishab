@@ -1,14 +1,14 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { LayoutDashboard, Package, ScanLine, Smartphone, Wallet } from "lucide-react";
+import { LayoutDashboard, Package, ScanLine, History, Store } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type NavItem = { to: string; label: string; icon: typeof LayoutDashboard; highlight?: boolean };
 const items: NavItem[] = [
-  { to: "/dashboard", label: "Hisab", icon: LayoutDashboard },
-  { to: "/products", label: "Product", icon: Package },
-  { to: "/scan", label: "Scan", icon: ScanLine, highlight: true },
-  { to: "/banking", label: "Banking", icon: Smartphone },
-  { to: "/cash", label: "Cash", icon: Wallet },
+  { to: "/dashboard", label: "হিসাব", icon: LayoutDashboard },
+  { to: "/products", label: "পণ্য", icon: Package },
+  { to: "/scan", label: "স্ক্যান", icon: ScanLine, highlight: true },
+  { to: "/session", label: "সেশন", icon: Store },
+  { to: "/history", label: "ইতিহাস", icon: History },
 ];
 
 export function BottomNav() {

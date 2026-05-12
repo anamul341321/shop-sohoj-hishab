@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Plus, Wallet, ArrowUp, ArrowDown } from "lucide-react";
 import { toast } from "sonner";
+import { useOpenSession } from "@/hooks/useSession";
 
 export const Route = createFileRoute("/_app/cash")({
   component: CashPage,
@@ -17,6 +18,7 @@ export const Route = createFileRoute("/_app/cash")({
 
 function CashPage() {
   const { user } = useAuth();
+  const { data: session } = useOpenSession();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const [direction, setDirection] = useState<"in" | "out">("in");
@@ -43,7 +45,7 @@ function CashPage() {
     if (!user) return;
     const amt = Number(amount) * (direction === "in" ? 1 : -1);
     const { error } = await supabase.from("cash_movements").insert({
-      user_id: user.id, amount: amt, source: "manual", note: note || null,
+      user_id: user.id, session_id: session?.id ?? null, amount: amt, source: "manual", note: note || null,
     });
     if (error) return toast.error(error.message);
     toast.success("Save hoyeche");
