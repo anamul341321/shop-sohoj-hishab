@@ -33,7 +33,7 @@ export function BottomNav() {
             );
           }
           return (
-            <Link key={it.to} to={it.to} className={cn(
+            <Link key={it.to} to={it.to as any} className={cn(
               "flex flex-col items-center justify-center py-1 gap-1 text-[11px] font-medium transition-colors",
               active ? "text-primary" : "text-muted-foreground"
             )}>
