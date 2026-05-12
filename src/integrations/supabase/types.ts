@@ -14,7 +14,180 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      b2b_transactions: {
+        Row: {
+          amount: number
+          created_at: string
+          direction: string
+          id: string
+          note: string | null
+          provider: string
+          reference: string | null
+          status: string
+          txn_date: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          direction: string
+          id?: string
+          note?: string | null
+          provider: string
+          reference?: string | null
+          status?: string
+          txn_date?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          direction?: string
+          id?: string
+          note?: string | null
+          provider?: string
+          reference?: string | null
+          status?: string
+          txn_date?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      cash_movements: {
+        Row: {
+          amount: number
+          created_at: string
+          id: string
+          note: string | null
+          source: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          id?: string
+          note?: string | null
+          source?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          id?: string
+          note?: string | null
+          source?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      mobile_banking_transactions: {
+        Row: {
+          amount: number
+          commission: number
+          created_at: string
+          customer_number: string | null
+          id: string
+          note: string | null
+          provider: string
+          txn_date: string
+          type: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          commission?: number
+          created_at?: string
+          customer_number?: string | null
+          id?: string
+          note?: string | null
+          provider: string
+          txn_date?: string
+          type: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          commission?: number
+          created_at?: string
+          customer_number?: string | null
+          id?: string
+          note?: string | null
+          provider?: string
+          txn_date?: string
+          type?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      products: {
+        Row: {
+          buy_rate: number
+          created_at: string
+          id: string
+          image_path: string | null
+          image_url: string | null
+          name: string
+          note: string | null
+          sell_rate: number
+          stock: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          buy_rate?: number
+          created_at?: string
+          id?: string
+          image_path?: string | null
+          image_url?: string | null
+          name: string
+          note?: string | null
+          sell_rate?: number
+          stock?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          buy_rate?: number
+          created_at?: string
+          id?: string
+          image_path?: string | null
+          image_url?: string | null
+          name?: string
+          note?: string | null
+          sell_rate?: number
+          stock?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          business_name: string | null
+          created_at: string
+          full_name: string | null
+          id: string
+          updated_at: string
+        }
+        Insert: {
+          business_name?: string | null
+          created_at?: string
+          full_name?: string | null
+          id: string
+          updated_at?: string
+        }
+        Update: {
+          business_name?: string | null
+          created_at?: string
+          full_name?: string | null
+          id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
