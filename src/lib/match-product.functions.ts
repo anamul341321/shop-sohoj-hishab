@@ -22,7 +22,7 @@ export const matchProduct = createServerFn({ method: "POST" })
 
     if (error) throw new Error(error.message);
     if (!products || products.length === 0) {
-      return { match: null, message: "Apnar kono product e chobi nei. Age product add korun." };
+      return { match: null, message: "আপনার কোনো পণ্যে ছবি নেই। আগে পণ্য যোগ করুন।" };
     }
 
     const apiKey = process.env.LOVABLE_API_KEY;
