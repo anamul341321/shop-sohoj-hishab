@@ -15,6 +15,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
 import { Route as AppProductsIndexRouteImport } from './routes/_app/products.index'
 import { Route as AppProductsAddRouteImport } from './routes/_app/products.add'
+import { Route as AppProductsIdRouteImport } from './routes/_app/products.$id'
 
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
@@ -45,11 +46,17 @@ const AppProductsAddRoute = AppProductsAddRouteImport.update({
   path: '/products/add',
   getParentRoute: () => AppRoute,
 } as any)
+const AppProductsIdRoute = AppProductsIdRouteImport.update({
+  id: '/products/$id',
+  path: '/products/$id',
+  getParentRoute: () => AppRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/dashboard': typeof AppDashboardRoute
+  '/products/$id': typeof AppProductsIdRoute
   '/products/add': typeof AppProductsAddRoute
   '/products/': typeof AppProductsIndexRoute
 }
@@ -57,6 +64,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/dashboard': typeof AppDashboardRoute
+  '/products/$id': typeof AppProductsIdRoute
   '/products/add': typeof AppProductsAddRoute
   '/products': typeof AppProductsIndexRoute
 }
@@ -66,20 +74,34 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/auth': typeof AuthRoute
   '/_app/dashboard': typeof AppDashboardRoute
+  '/_app/products/$id': typeof AppProductsIdRoute
   '/_app/products/add': typeof AppProductsAddRoute
   '/_app/products/': typeof AppProductsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/dashboard' | '/products/add' | '/products/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/dashboard'
+    | '/products/$id'
+    | '/products/add'
+    | '/products/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/dashboard' | '/products/add' | '/products'
+  to:
+    | '/'
+    | '/auth'
+    | '/dashboard'
+    | '/products/$id'
+    | '/products/add'
+    | '/products'
   id:
     | '__root__'
     | '/'
     | '/_app'
     | '/auth'
     | '/_app/dashboard'
+    | '/_app/products/$id'
     | '/_app/products/add'
     | '/_app/products/'
   fileRoutesById: FileRoutesById
@@ -134,17 +156,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppProductsAddRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/products/$id': {
+      id: '/_app/products/$id'
+      path: '/products/$id'
+      fullPath: '/products/$id'
+      preLoaderRoute: typeof AppProductsIdRouteImport
+      parentRoute: typeof AppRoute
+    }
   }
 }
 
 interface AppRouteChildren {
   AppDashboardRoute: typeof AppDashboardRoute
+  AppProductsIdRoute: typeof AppProductsIdRoute
   AppProductsAddRoute: typeof AppProductsAddRoute
   AppProductsIndexRoute: typeof AppProductsIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppDashboardRoute: AppDashboardRoute,
+  AppProductsIdRoute: AppProductsIdRoute,
   AppProductsAddRoute: AppProductsAddRoute,
   AppProductsIndexRoute: AppProductsIndexRoute,
 }
