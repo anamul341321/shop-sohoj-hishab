@@ -22,7 +22,7 @@ export const matchProduct = createServerFn({ method: "POST" })
 
     if (error) throw new Error(error.message);
     if (!products || products.length === 0) {
-      return { match: null, message: "Apnar kono product e chobi nei. Age product add korun." };
+      return { match: null, message: "আপনার কোনো পণ্যে ছবি নেই। আগে পণ্য যোগ করুন।" };
     }
 
     const apiKey = process.env.LOVABLE_API_KEY;
@@ -30,10 +30,10 @@ export const matchProduct = createServerFn({ method: "POST" })
 
     // Build catalog content blocks: each product as text label + image
     const content: any[] = [
-      { type: "text", text: `You are a visual product matcher. The first image is the QUERY photo taken by a shopkeeper. The remaining images are the catalog. Identify which catalog product visually matches the query (same product/brand/packaging). Reply with ONLY the index number (0-based) of the best match, or -1 if no good match. No explanation.` },
+      { type: "text", text: `You are a visual product matcher for a small shop. The FIRST image is the QUERY photo (may be blurry, tilted, partial, different angle/lighting, or only showing part of the package). The remaining images are the catalog. Match by brand name/logo, package color, product type, or any visible text — be LENIENT, prefer a probable match over -1. Only return -1 if nothing in catalog visually relates at all. Reply with ONLY the index number (0-based) of the best match, or -1. No explanation.` },
       { type: "text", text: "QUERY image:" },
       { type: "image_url", image_url: { url: `data:${data.mimeType};base64,${data.imageBase64}` } },
-      { type: "text", text: "CATALOG (each preceded by its index):" },
+      { type: "text", text: "CATALOG:" },
     ];
     products.forEach((p, i) => {
       content.push({ type: "text", text: `Index ${i}: ${p.name}` });
@@ -47,15 +47,15 @@ export const matchProduct = createServerFn({ method: "POST" })
         Authorization: `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model: "google/gemini-2.5-flash",
+        model: "google/gemini-2.5-flash-lite",
         messages: [{ role: "user", content }],
       }),
     });
 
     if (!res.ok) {
       const txt = await res.text();
-      if (res.status === 429) throw new Error("AI rate limit. Ektu por abar try korun.");
-      if (res.status === 402) throw new Error("AI credit shesh. Workspace e add korun.");
+      if (res.status === 429) throw new Error("AI সীমা শেষ। একটু পর আবার চেষ্টা করুন।");
+      if (res.status === 402) throw new Error("AI ক্রেডিট শেষ। ওয়ার্কস্পেসে যোগ করুন।");
       throw new Error(`AI error: ${txt.slice(0, 200)}`);
     }
 
@@ -65,7 +65,7 @@ export const matchProduct = createServerFn({ method: "POST" })
     const idx = m ? parseInt(m[0], 10) : -1;
 
     if (idx < 0 || idx >= products.length) {
-      return { match: null, message: "Mil khuje paoa jay ni. Hote pare ei product apnar list e nei." };
+      return { match: null, message: "মিল পাওয়া যায়নি। হতে পারে এই পণ্যটি আপনার তালিকায় নেই।" };
     }
 
     return { match: products[idx], message: null };
