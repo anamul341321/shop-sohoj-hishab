@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Plus, ArrowDownLeft, ArrowUpRight, Smartphone } from "lucide-react";
 import { toast } from "sonner";
+import { useOpenSession } from "@/hooks/useSession";
 
 export const Route = createFileRoute("/_app/banking")({
   component: BankingPage,
@@ -26,6 +27,7 @@ const PROVIDERS = [
 
 function BankingPage() {
   const { user } = useAuth();
+  const { data: session } = useOpenSession();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const [provider, setProvider] = useState("bkash");
@@ -54,6 +56,7 @@ function BankingPage() {
     if (!user) return;
     const { error } = await supabase.from("mobile_banking_transactions").insert({
       user_id: user.id,
+      session_id: session?.id ?? null,
       provider, type,
       amount: Number(amount),
       commission: Number(commission || 0),

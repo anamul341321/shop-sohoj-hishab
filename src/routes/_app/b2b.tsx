@@ -11,6 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Plus, ArrowDownLeft, ArrowUpRight, Check } from "lucide-react";
 import { toast } from "sonner";
+import { useOpenSession } from "@/hooks/useSession";
 
 export const Route = createFileRoute("/_app/b2b")({
   component: B2BPage,
@@ -20,6 +21,7 @@ const PROVIDERS = ["bkash", "nagad", "rocket", "upay", "other"];
 
 function B2BPage() {
   const { user } = useAuth();
+  const { data: session } = useOpenSession();
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
   const [provider, setProvider] = useState("bkash");
@@ -43,7 +45,7 @@ function B2BPage() {
     e.preventDefault();
     if (!user) return;
     const { error } = await supabase.from("b2b_transactions").insert({
-      user_id: user.id, provider, direction, status,
+      user_id: user.id, session_id: session?.id ?? null, provider, direction, status,
       amount: Number(amount),
       reference: reference || null, note: note || null,
     });
