@@ -15,6 +15,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppScanRouteImport } from './routes/_app/scan'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
 import { Route as AppBankingRouteImport } from './routes/_app/banking'
+import { Route as AppB2bRouteImport } from './routes/_app/b2b'
 import { Route as AppProductsIndexRouteImport } from './routes/_app/products.index'
 import { Route as AppProductsAddRouteImport } from './routes/_app/products.add'
 import { Route as AppProductsIdRouteImport } from './routes/_app/products.$id'
@@ -48,6 +49,11 @@ const AppBankingRoute = AppBankingRouteImport.update({
   path: '/banking',
   getParentRoute: () => AppRoute,
 } as any)
+const AppB2bRoute = AppB2bRouteImport.update({
+  id: '/b2b',
+  path: '/b2b',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppProductsIndexRoute = AppProductsIndexRouteImport.update({
   id: '/products/',
   path: '/products/',
@@ -67,6 +73,7 @@ const AppProductsIdRoute = AppProductsIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/b2b': typeof AppB2bRoute
   '/banking': typeof AppBankingRoute
   '/dashboard': typeof AppDashboardRoute
   '/scan': typeof AppScanRoute
@@ -77,6 +84,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/b2b': typeof AppB2bRoute
   '/banking': typeof AppBankingRoute
   '/dashboard': typeof AppDashboardRoute
   '/scan': typeof AppScanRoute
@@ -89,6 +97,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
   '/auth': typeof AuthRoute
+  '/_app/b2b': typeof AppB2bRoute
   '/_app/banking': typeof AppBankingRoute
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/scan': typeof AppScanRoute
@@ -101,6 +110,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/b2b'
     | '/banking'
     | '/dashboard'
     | '/scan'
@@ -111,6 +121,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/b2b'
     | '/banking'
     | '/dashboard'
     | '/scan'
@@ -122,6 +133,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_app'
     | '/auth'
+    | '/_app/b2b'
     | '/_app/banking'
     | '/_app/dashboard'
     | '/_app/scan'
@@ -180,6 +192,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBankingRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/b2b': {
+      id: '/_app/b2b'
+      path: '/b2b'
+      fullPath: '/b2b'
+      preLoaderRoute: typeof AppB2bRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/products/': {
       id: '/_app/products/'
       path: '/products'
@@ -205,6 +224,7 @@ declare module '@tanstack/react-router' {
 }
 
 interface AppRouteChildren {
+  AppB2bRoute: typeof AppB2bRoute
   AppBankingRoute: typeof AppBankingRoute
   AppDashboardRoute: typeof AppDashboardRoute
   AppScanRoute: typeof AppScanRoute
@@ -214,6 +234,7 @@ interface AppRouteChildren {
 }
 
 const AppRouteChildren: AppRouteChildren = {
+  AppB2bRoute: AppB2bRoute,
   AppBankingRoute: AppBankingRoute,
   AppDashboardRoute: AppDashboardRoute,
   AppScanRoute: AppScanRoute,
