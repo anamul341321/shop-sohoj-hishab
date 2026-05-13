@@ -20,13 +20,17 @@ function SessionDetail() {
   const { data, isLoading } = useQuery({
     queryKey: ["session-detail", sessionId],
     queryFn: async () => {
-      const [sess, bals, sales, mb, b2b, cash] = await Promise.all([
-        supabase.from("business_sessions").select("*").eq("id", sessionId).single(),
+      const sess = await supabase.from("business_sessions").select("*").eq("id", sessionId).single();
+      const sessDate = sess.data?.session_date;
+      const [bals, sales, mb, b2b, cash, quick] = await Promise.all([
         supabase.from("session_balances").select("*").eq("session_id", sessionId),
         supabase.from("sales").select("*").eq("session_id", sessionId).order("sold_at", { ascending: false }),
         supabase.from("mobile_banking_transactions").select("*").eq("session_id", sessionId).order("txn_date", { ascending: false }),
         supabase.from("b2b_transactions").select("*").eq("session_id", sessionId).order("txn_date", { ascending: false }),
         supabase.from("cash_movements").select("*").eq("session_id", sessionId).order("created_at", { ascending: false }),
+        sessDate
+          ? supabase.from("quick_entries").select("*").eq("entry_date", sessDate).order("created_at", { ascending: false })
+          : Promise.resolve({ data: [] as any[] }),
       ]);
       return {
         session: sess.data,
@@ -35,6 +39,7 @@ function SessionDetail() {
         mb: mb.data ?? [],
         b2b: b2b.data ?? [],
         cash: cash.data ?? [],
+        quick: quick.data ?? [],
       };
     },
   });
@@ -43,7 +48,7 @@ function SessionDetail() {
     return <div className="flex justify-center pt-20"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>;
   }
 
-  const { session, balances, sales, mb, b2b, cash } = data;
+  const { session, balances, sales, mb, b2b, cash, quick } = data;
   const opening = balances.filter((b) => b.kind === "opening");
   const closing = balances.filter((b) => b.kind === "closing");
   const totalOpening = opening.reduce((s, b) => s + Number(b.amount), 0);
@@ -198,6 +203,30 @@ function SessionDetail() {
                 </p>
               </Card>
             ))}
+          </div>
+        </div>
+      )}
+
+      {quick.length > 0 && (
+        <div>
+          <p className="text-sm font-semibold mb-2">দ্রুত হিসাব ({quick.length})</p>
+          <div className="space-y-2">
+            {quick.map((q) => {
+              const sign = q.kind === "expense" || q.kind === "out" ? "-" : "+";
+              return (
+                <Card key={q.id} className="p-3 flex items-center justify-between shadow-soft">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold truncate">{q.name}</p>
+                    <p className="text-[10px] text-muted-foreground">
+                      {q.kind} • {providerLabel(q.payment_method)} • {new Date(q.created_at).toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" })}
+                    </p>
+                  </div>
+                  <p className={`font-bold ${sign === "+" ? "text-success" : "text-destructive"}`}>
+                    {sign}৳{fmt(Number(q.amount))}
+                  </p>
+                </Card>
+              );
+            })}
           </div>
         </div>
       )}

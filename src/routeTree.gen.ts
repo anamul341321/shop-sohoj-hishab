@@ -14,6 +14,7 @@ import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppSessionRouteImport } from './routes/_app/session'
 import { Route as AppScanRouteImport } from './routes/_app/scan'
+import { Route as AppQuickRouteImport } from './routes/_app/quick'
 import { Route as AppHistoryRouteImport } from './routes/_app/history'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
 import { Route as AppCashRouteImport } from './routes/_app/cash'
@@ -46,6 +47,11 @@ const AppSessionRoute = AppSessionRouteImport.update({
 const AppScanRoute = AppScanRouteImport.update({
   id: '/scan',
   path: '/scan',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppQuickRoute = AppQuickRouteImport.update({
+  id: '/quick',
+  path: '/quick',
   getParentRoute: () => AppRoute,
 } as any)
 const AppHistoryRoute = AppHistoryRouteImport.update({
@@ -102,6 +108,7 @@ export interface FileRoutesByFullPath {
   '/cash': typeof AppCashRoute
   '/dashboard': typeof AppDashboardRoute
   '/history': typeof AppHistoryRouteWithChildren
+  '/quick': typeof AppQuickRoute
   '/scan': typeof AppScanRoute
   '/session': typeof AppSessionRoute
   '/history/$sessionId': typeof AppHistorySessionIdRoute
@@ -117,6 +124,7 @@ export interface FileRoutesByTo {
   '/cash': typeof AppCashRoute
   '/dashboard': typeof AppDashboardRoute
   '/history': typeof AppHistoryRouteWithChildren
+  '/quick': typeof AppQuickRoute
   '/scan': typeof AppScanRoute
   '/session': typeof AppSessionRoute
   '/history/$sessionId': typeof AppHistorySessionIdRoute
@@ -134,6 +142,7 @@ export interface FileRoutesById {
   '/_app/cash': typeof AppCashRoute
   '/_app/dashboard': typeof AppDashboardRoute
   '/_app/history': typeof AppHistoryRouteWithChildren
+  '/_app/quick': typeof AppQuickRoute
   '/_app/scan': typeof AppScanRoute
   '/_app/session': typeof AppSessionRoute
   '/_app/history/$sessionId': typeof AppHistorySessionIdRoute
@@ -151,6 +160,7 @@ export interface FileRouteTypes {
     | '/cash'
     | '/dashboard'
     | '/history'
+    | '/quick'
     | '/scan'
     | '/session'
     | '/history/$sessionId'
@@ -166,6 +176,7 @@ export interface FileRouteTypes {
     | '/cash'
     | '/dashboard'
     | '/history'
+    | '/quick'
     | '/scan'
     | '/session'
     | '/history/$sessionId'
@@ -182,6 +193,7 @@ export interface FileRouteTypes {
     | '/_app/cash'
     | '/_app/dashboard'
     | '/_app/history'
+    | '/_app/quick'
     | '/_app/scan'
     | '/_app/session'
     | '/_app/history/$sessionId'
@@ -231,6 +243,13 @@ declare module '@tanstack/react-router' {
       path: '/scan'
       fullPath: '/scan'
       preLoaderRoute: typeof AppScanRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/quick': {
+      id: '/_app/quick'
+      path: '/quick'
+      fullPath: '/quick'
+      preLoaderRoute: typeof AppQuickRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/history': {
@@ -317,6 +336,7 @@ interface AppRouteChildren {
   AppCashRoute: typeof AppCashRoute
   AppDashboardRoute: typeof AppDashboardRoute
   AppHistoryRoute: typeof AppHistoryRouteWithChildren
+  AppQuickRoute: typeof AppQuickRoute
   AppScanRoute: typeof AppScanRoute
   AppSessionRoute: typeof AppSessionRoute
   AppProductsIdRoute: typeof AppProductsIdRoute
@@ -330,6 +350,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppCashRoute: AppCashRoute,
   AppDashboardRoute: AppDashboardRoute,
   AppHistoryRoute: AppHistoryRouteWithChildren,
+  AppQuickRoute: AppQuickRoute,
   AppScanRoute: AppScanRoute,
   AppSessionRoute: AppSessionRoute,
   AppProductsIdRoute: AppProductsIdRoute,
@@ -347,13 +368,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
