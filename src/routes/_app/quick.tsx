@@ -221,7 +221,10 @@ function QuickPage() {
               <Card key={e.id} className="p-3 flex items-center gap-2 shadow-soft">
                 <div className={`h-9 w-9 rounded-full ${providerColor(e.payment_method)} shrink-0`} />
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-sm truncate">{e.name}</p>
+                  <p className="font-semibold text-sm truncate">
+                    {e.name}
+                    {e.telco && <span className="ml-1 text-[10px] font-normal text-muted-foreground">• {e.telco.toUpperCase()}</span>}
+                  </p>
                   <p className="text-[10px] text-muted-foreground">
                     {k?.label} • {providerLabel(e.payment_method)} • {new Date(e.created_at).toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" })}
                   </p>
