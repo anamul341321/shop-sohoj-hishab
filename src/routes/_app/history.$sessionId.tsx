@@ -48,7 +48,7 @@ function SessionDetail() {
     return <div className="flex justify-center pt-20"><Loader2 className="h-6 w-6 animate-spin text-primary" /></div>;
   }
 
-  const { session, balances, sales, mb, b2b, cash } = data;
+  const { session, balances, sales, mb, b2b, cash, quick } = data;
   const opening = balances.filter((b) => b.kind === "opening");
   const closing = balances.filter((b) => b.kind === "closing");
   const totalOpening = opening.reduce((s, b) => s + Number(b.amount), 0);
