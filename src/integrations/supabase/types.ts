@@ -254,6 +254,45 @@ export type Database = {
         }
         Relationships: []
       }
+      quick_entries: {
+        Row: {
+          amount: number
+          created_at: string
+          entry_date: string
+          id: string
+          kind: string
+          name: string
+          note: string | null
+          payment_method: string
+          session_id: string | null
+          user_id: string
+        }
+        Insert: {
+          amount?: number
+          created_at?: string
+          entry_date?: string
+          id?: string
+          kind?: string
+          name: string
+          note?: string | null
+          payment_method?: string
+          session_id?: string | null
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          entry_date?: string
+          id?: string
+          kind?: string
+          name?: string
+          note?: string | null
+          payment_method?: string
+          session_id?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       sales: {
         Row: {
           buy_rate: number
