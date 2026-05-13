@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { PROVIDERS, providerLabel, providerColor } from "@/lib/providers";
+import { TELCOS } from "@/lib/telco";
 import { Loader2, Plus, Trash2, History as HistoryIcon } from "lucide-react";
 import { toast } from "sonner";
 
@@ -37,6 +38,7 @@ function QuickPage() {
   const [amount, setAmount] = useState("");
   const [kind, setKind] = useState<string>("sell");
   const [payment, setPayment] = useState("cash");
+  const [telco, setTelco] = useState("none");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -74,6 +76,7 @@ function QuickPage() {
         amount: Number(amount),
         kind,
         payment_method: payment,
+        telco: telco === "none" ? null : telco,
         note: note.trim() || null,
       });
       if (error) throw error;
@@ -81,6 +84,7 @@ function QuickPage() {
       setName("");
       setAmount("");
       setNote("");
+      setTelco("none");
       qc.invalidateQueries();
     } catch (err: any) {
       toast.error(err.message || "সমস্যা হয়েছে");
@@ -156,6 +160,22 @@ function QuickPage() {
                   {PROVIDERS.map((p) => <SelectItem key={p.v} value={p.v}>{p.label}</SelectItem>)}
                 </SelectContent>
               </Select>
+            </div>
+          </div>
+
+          <div>
+            <Label className="text-xs">কোম্পানি (মিনিট কার্ড / রিচার্জ হলে)</Label>
+            <div className="flex flex-wrap gap-1.5 mt-1">
+              <button type="button" onClick={() => setTelco("none")}
+                className={`text-[11px] px-2.5 py-1.5 rounded-full border ${telco === "none" ? "bg-muted border-border" : "border-border text-muted-foreground"}`}>
+                নাই
+              </button>
+              {TELCOS.map((t) => (
+                <button key={t.v} type="button" onClick={() => setTelco(t.v)}
+                  className={`text-[11px] px-2.5 py-1.5 rounded-full text-white ${t.color} ${telco === t.v ? "ring-2 ring-offset-1 ring-primary" : "opacity-60"}`}>
+                  {t.label}
+                </button>
+              ))}
             </div>
           </div>
 
