@@ -5,7 +5,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useOpenSession } from "@/hooks/useSession";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Package, ArrowDownCircle, ArrowUpCircle, Wallet, LogOut, TrendingUp, Plus, Store, Square, ShoppingCart, ScanLine, History } from "lucide-react";
+import { Package, ArrowDownCircle, ArrowUpCircle, Wallet, LogOut, TrendingUp, Plus, Store, Square, ShoppingCart, ScanLine, History, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import { PROVIDERS, providerLabel } from "@/lib/providers";
 
@@ -164,6 +164,13 @@ function Dashboard() {
       <div>
         <h2 className="text-sm font-semibold mb-2 text-muted-foreground">দ্রুত কাজ</h2>
         <div className="grid grid-cols-2 gap-3">
+          <Link to="/purchases" className="block">
+            <Card className="p-4 shadow-soft hover:shadow-card active:scale-[0.98] border-primary/30">
+              <ShoppingBag className="h-7 w-7 text-primary mb-2" />
+              <p className="font-semibold text-sm">কেনার খাতা</p>
+              <p className="text-xs text-muted-foreground">যা কিনেছেন সব এক জায়গায়</p>
+            </Card>
+          </Link>
           <Link to="/scan" className="block">
             <Card className="p-4 shadow-soft hover:shadow-card active:scale-[0.98]">
               <ScanLine className="h-7 w-7 text-primary mb-2" />
