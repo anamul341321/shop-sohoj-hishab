@@ -1,13 +1,13 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { LayoutDashboard, Package, Plus, History, ScanLine } from "lucide-react";
+import { LayoutDashboard, Package, Plus, History, NotebookPen } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type NavItem = { to: string; label: string; icon: typeof LayoutDashboard; highlight?: boolean };
 const items: NavItem[] = [
   { to: "/dashboard", label: "হিসাব", icon: LayoutDashboard },
-  { to: "/products", label: "পণ্য", icon: Package },
+  { to: "/baki", label: "বাকি", icon: NotebookPen },
   { to: "/quick", label: "দ্রুত", icon: Plus, highlight: true },
-  { to: "/scan", label: "স্ক্যান", icon: ScanLine },
+  { to: "/products", label: "পণ্য", icon: Package },
   { to: "/history", label: "ইতিহাস", icon: History },
 ];
 

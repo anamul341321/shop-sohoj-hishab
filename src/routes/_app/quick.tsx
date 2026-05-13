@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { PROVIDERS, providerLabel, providerColor } from "@/lib/providers";
+import { TELCOS } from "@/lib/telco";
 import { Loader2, Plus, Trash2, History as HistoryIcon } from "lucide-react";
 import { toast } from "sonner";
 
@@ -37,6 +38,7 @@ function QuickPage() {
   const [amount, setAmount] = useState("");
   const [kind, setKind] = useState<string>("sell");
   const [payment, setPayment] = useState("cash");
+  const [telco, setTelco] = useState("none");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
 
@@ -74,6 +76,7 @@ function QuickPage() {
         amount: Number(amount),
         kind,
         payment_method: payment,
+        telco: telco === "none" ? null : telco,
         note: note.trim() || null,
       });
       if (error) throw error;
@@ -81,6 +84,7 @@ function QuickPage() {
       setName("");
       setAmount("");
       setNote("");
+      setTelco("none");
       qc.invalidateQueries();
     } catch (err: any) {
       toast.error(err.message || "সমস্যা হয়েছে");
@@ -159,6 +163,22 @@ function QuickPage() {
             </div>
           </div>
 
+          <div>
+            <Label className="text-xs">কোম্পানি (মিনিট কার্ড / রিচার্জ হলে)</Label>
+            <div className="flex flex-wrap gap-1.5 mt-1">
+              <button type="button" onClick={() => setTelco("none")}
+                className={`text-[11px] px-2.5 py-1.5 rounded-full border ${telco === "none" ? "bg-muted border-border" : "border-border text-muted-foreground"}`}>
+                নাই
+              </button>
+              {TELCOS.map((t) => (
+                <button key={t.v} type="button" onClick={() => setTelco(t.v)}
+                  className={`text-[11px] px-2.5 py-1.5 rounded-full text-white ${t.color} ${telco === t.v ? "ring-2 ring-offset-1 ring-primary" : "opacity-60"}`}>
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <Input
             placeholder="মন্তব্য (ঐচ্ছিক)"
             value={note}
@@ -201,7 +221,10 @@ function QuickPage() {
               <Card key={e.id} className="p-3 flex items-center gap-2 shadow-soft">
                 <div className={`h-9 w-9 rounded-full ${providerColor(e.payment_method)} shrink-0`} />
                 <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-sm truncate">{e.name}</p>
+                  <p className="font-semibold text-sm truncate">
+                    {e.name}
+                    {e.telco && <span className="ml-1 text-[10px] font-normal text-muted-foreground">• {e.telco.toUpperCase()}</span>}
+                  </p>
                   <p className="text-[10px] text-muted-foreground">
                     {k?.label} • {providerLabel(e.payment_method)} • {new Date(e.created_at).toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" })}
                   </p>
