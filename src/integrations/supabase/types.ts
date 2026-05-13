@@ -138,6 +138,92 @@ export type Database = {
           },
         ]
       }
+      customer_ledger: {
+        Row: {
+          amount: number
+          created_at: string
+          customer_id: string
+          entry_date: string
+          id: string
+          item_name: string | null
+          kind: string
+          note: string | null
+          payment_method: string
+          session_id: string | null
+          telco: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          customer_id: string
+          entry_date?: string
+          id?: string
+          item_name?: string | null
+          kind: string
+          note?: string | null
+          payment_method?: string
+          session_id?: string | null
+          telco?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          customer_id?: string
+          entry_date?: string
+          id?: string
+          item_name?: string | null
+          kind?: string
+          note?: string | null
+          payment_method?: string
+          session_id?: string | null
+          telco?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customer_ledger_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      customers: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          note: string | null
+          phone: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          note?: string | null
+          phone?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          note?: string | null
+          phone?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       mobile_banking_transactions: {
         Row: {
           amount: number
@@ -265,6 +351,7 @@ export type Database = {
           note: string | null
           payment_method: string
           session_id: string | null
+          telco: string | null
           user_id: string
         }
         Insert: {
@@ -277,6 +364,7 @@ export type Database = {
           note?: string | null
           payment_method?: string
           session_id?: string | null
+          telco?: string | null
           user_id: string
         }
         Update: {
@@ -289,6 +377,7 @@ export type Database = {
           note?: string | null
           payment_method?: string
           session_id?: string | null
+          telco?: string | null
           user_id?: string
         }
         Relationships: []
