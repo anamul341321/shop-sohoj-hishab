@@ -206,6 +206,30 @@ function SessionDetail() {
           </div>
         </div>
       )}
+
+      {quick.length > 0 && (
+        <div>
+          <p className="text-sm font-semibold mb-2">দ্রুত হিসাব ({quick.length})</p>
+          <div className="space-y-2">
+            {quick.map((q) => {
+              const sign = q.kind === "expense" || q.kind === "out" ? "-" : "+";
+              return (
+                <Card key={q.id} className="p-3 flex items-center justify-between shadow-soft">
+                  <div className="min-w-0 flex-1">
+                    <p className="text-sm font-semibold truncate">{q.name}</p>
+                    <p className="text-[10px] text-muted-foreground">
+                      {q.kind} • {providerLabel(q.payment_method)} • {new Date(q.created_at).toLocaleTimeString("bn-BD", { hour: "2-digit", minute: "2-digit" })}
+                    </p>
+                  </div>
+                  <p className={`font-bold ${sign === "+" ? "text-success" : "text-destructive"}`}>
+                    {sign}৳{fmt(Number(q.amount))}
+                  </p>
+                </Card>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
