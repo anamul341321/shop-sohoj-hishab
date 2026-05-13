@@ -340,6 +340,60 @@ export type Database = {
         }
         Relationships: []
       }
+      purchases: {
+        Row: {
+          category: string
+          created_at: string
+          id: string
+          name: string
+          note: string | null
+          payment_method: string
+          purchase_date: string
+          qty: number
+          session_id: string | null
+          supplier: string | null
+          telco: string | null
+          total_cost: number
+          unit_cost: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          category?: string
+          created_at?: string
+          id?: string
+          name: string
+          note?: string | null
+          payment_method?: string
+          purchase_date?: string
+          qty?: number
+          session_id?: string | null
+          supplier?: string | null
+          telco?: string | null
+          total_cost?: number
+          unit_cost?: number
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          id?: string
+          name?: string
+          note?: string | null
+          payment_method?: string
+          purchase_date?: string
+          qty?: number
+          session_id?: string | null
+          supplier?: string | null
+          telco?: string | null
+          total_cost?: number
+          unit_cost?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       quick_entries: {
         Row: {
           amount: number
