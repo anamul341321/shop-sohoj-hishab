@@ -41,13 +41,27 @@ function BankingPage() {
     queryKey: ["mb", user?.id],
     enabled: !!user,
     queryFn: async () => {
-      const { data, error } = await supabase
-        .from("mobile_banking_transactions")
-        .select("*")
-        .order("txn_date", { ascending: false })
-        .limit(100);
-      if (error) throw error;
-      return data;
+      const mbProviders = PROVIDERS.map((p) => p.v);
+      const [mb, qe] = await Promise.all([
+        supabase.from("mobile_banking_transactions").select("*").order("txn_date", { ascending: false }).limit(100),
+        supabase.from("quick_entries").select("*").in("payment_method", mbProviders).order("created_at", { ascending: false }).limit(100),
+      ]);
+      if (mb.error) throw mb.error;
+      if (qe.error) throw qe.error;
+      const mapped = (qe.data ?? []).map((q: any) => ({
+        id: `q_${q.id}`,
+        provider: q.payment_method,
+        type: q.kind === "expense" || q.kind === "out" ? "cash_out" : "cash_in",
+        amount: q.amount,
+        commission: 0,
+        customer_number: null,
+        note: q.name + (q.note ? ` — ${q.note}` : ""),
+        txn_date: q.created_at,
+        _quick: true,
+      }));
+      return [...(mb.data ?? []), ...mapped].sort((a: any, b: any) =>
+        new Date(b.txn_date).getTime() - new Date(a.txn_date).getTime()
+      );
     },
   });
 

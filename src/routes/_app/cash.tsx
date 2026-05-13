@@ -29,14 +29,29 @@ function CashPage() {
     queryKey: ["cash", user?.id],
     enabled: !!user,
     queryFn: async () => {
-      const [moves, mb] = await Promise.all([
+      const [moves, mb, qe] = await Promise.all([
         supabase.from("cash_movements").select("*").order("created_at", { ascending: false }).limit(100),
         supabase.from("mobile_banking_transactions").select("type,amount"),
+        supabase.from("quick_entries").select("*").eq("payment_method", "cash").order("created_at", { ascending: false }).limit(100),
       ]);
       const cashIn = (mb.data ?? []).filter(r => r.type === 'cash_in').reduce((s, r) => s + Number(r.amount), 0);
       const cashOut = (mb.data ?? []).filter(r => r.type === 'cash_out').reduce((s, r) => s + Number(r.amount), 0);
       const manual = (moves.data ?? []).reduce((s, r) => s + Number(r.amount), 0);
-      return { movements: moves.data ?? [], total: manual + cashIn - cashOut, fromMb: cashIn - cashOut };
+      const quickMapped = (qe.data ?? []).map((q: any) => {
+        const sign = q.kind === "expense" || q.kind === "out" ? -1 : 1;
+        return {
+          id: `q_${q.id}`,
+          amount: sign * Number(q.amount),
+          note: q.name + (q.note ? ` — ${q.note}` : ""),
+          created_at: q.created_at,
+          _quick: true,
+        };
+      });
+      const quickTotal = quickMapped.reduce((s, r) => s + Number(r.amount), 0);
+      const merged = [...(moves.data ?? []), ...quickMapped].sort((a: any, b: any) =>
+        new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      );
+      return { movements: merged, total: manual + cashIn - cashOut + quickTotal, fromMb: cashIn - cashOut };
     },
   });
 
