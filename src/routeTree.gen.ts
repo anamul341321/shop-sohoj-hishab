@@ -19,11 +19,13 @@ import { Route as AppHistoryRouteImport } from './routes/_app/history'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
 import { Route as AppCashRouteImport } from './routes/_app/cash'
 import { Route as AppBankingRouteImport } from './routes/_app/banking'
+import { Route as AppBakiRouteImport } from './routes/_app/baki'
 import { Route as AppB2bRouteImport } from './routes/_app/b2b'
 import { Route as AppProductsIndexRouteImport } from './routes/_app/products.index'
 import { Route as AppProductsAddRouteImport } from './routes/_app/products.add'
 import { Route as AppProductsIdRouteImport } from './routes/_app/products.$id'
 import { Route as AppHistorySessionIdRouteImport } from './routes/_app/history.$sessionId'
+import { Route as AppBakiCustomerIdRouteImport } from './routes/_app/baki.$customerId'
 
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
@@ -74,6 +76,11 @@ const AppBankingRoute = AppBankingRouteImport.update({
   path: '/banking',
   getParentRoute: () => AppRoute,
 } as any)
+const AppBakiRoute = AppBakiRouteImport.update({
+  id: '/baki',
+  path: '/baki',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppB2bRoute = AppB2bRouteImport.update({
   id: '/b2b',
   path: '/b2b',
@@ -99,11 +106,17 @@ const AppHistorySessionIdRoute = AppHistorySessionIdRouteImport.update({
   path: '/$sessionId',
   getParentRoute: () => AppHistoryRoute,
 } as any)
+const AppBakiCustomerIdRoute = AppBakiCustomerIdRouteImport.update({
+  id: '/$customerId',
+  path: '/$customerId',
+  getParentRoute: () => AppBakiRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/b2b': typeof AppB2bRoute
+  '/baki': typeof AppBakiRouteWithChildren
   '/banking': typeof AppBankingRoute
   '/cash': typeof AppCashRoute
   '/dashboard': typeof AppDashboardRoute
@@ -111,6 +124,7 @@ export interface FileRoutesByFullPath {
   '/quick': typeof AppQuickRoute
   '/scan': typeof AppScanRoute
   '/session': typeof AppSessionRoute
+  '/baki/$customerId': typeof AppBakiCustomerIdRoute
   '/history/$sessionId': typeof AppHistorySessionIdRoute
   '/products/$id': typeof AppProductsIdRoute
   '/products/add': typeof AppProductsAddRoute
@@ -120,6 +134,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/b2b': typeof AppB2bRoute
+  '/baki': typeof AppBakiRouteWithChildren
   '/banking': typeof AppBankingRoute
   '/cash': typeof AppCashRoute
   '/dashboard': typeof AppDashboardRoute
@@ -127,6 +142,7 @@ export interface FileRoutesByTo {
   '/quick': typeof AppQuickRoute
   '/scan': typeof AppScanRoute
   '/session': typeof AppSessionRoute
+  '/baki/$customerId': typeof AppBakiCustomerIdRoute
   '/history/$sessionId': typeof AppHistorySessionIdRoute
   '/products/$id': typeof AppProductsIdRoute
   '/products/add': typeof AppProductsAddRoute
@@ -138,6 +154,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/auth': typeof AuthRoute
   '/_app/b2b': typeof AppB2bRoute
+  '/_app/baki': typeof AppBakiRouteWithChildren
   '/_app/banking': typeof AppBankingRoute
   '/_app/cash': typeof AppCashRoute
   '/_app/dashboard': typeof AppDashboardRoute
@@ -145,6 +162,7 @@ export interface FileRoutesById {
   '/_app/quick': typeof AppQuickRoute
   '/_app/scan': typeof AppScanRoute
   '/_app/session': typeof AppSessionRoute
+  '/_app/baki/$customerId': typeof AppBakiCustomerIdRoute
   '/_app/history/$sessionId': typeof AppHistorySessionIdRoute
   '/_app/products/$id': typeof AppProductsIdRoute
   '/_app/products/add': typeof AppProductsAddRoute
@@ -156,6 +174,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/b2b'
+    | '/baki'
     | '/banking'
     | '/cash'
     | '/dashboard'
@@ -163,6 +182,7 @@ export interface FileRouteTypes {
     | '/quick'
     | '/scan'
     | '/session'
+    | '/baki/$customerId'
     | '/history/$sessionId'
     | '/products/$id'
     | '/products/add'
@@ -172,6 +192,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/b2b'
+    | '/baki'
     | '/banking'
     | '/cash'
     | '/dashboard'
@@ -179,6 +200,7 @@ export interface FileRouteTypes {
     | '/quick'
     | '/scan'
     | '/session'
+    | '/baki/$customerId'
     | '/history/$sessionId'
     | '/products/$id'
     | '/products/add'
@@ -189,6 +211,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/auth'
     | '/_app/b2b'
+    | '/_app/baki'
     | '/_app/banking'
     | '/_app/cash'
     | '/_app/dashboard'
@@ -196,6 +219,7 @@ export interface FileRouteTypes {
     | '/_app/quick'
     | '/_app/scan'
     | '/_app/session'
+    | '/_app/baki/$customerId'
     | '/_app/history/$sessionId'
     | '/_app/products/$id'
     | '/_app/products/add'
@@ -280,6 +304,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBankingRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/baki': {
+      id: '/_app/baki'
+      path: '/baki'
+      fullPath: '/baki'
+      preLoaderRoute: typeof AppBakiRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/b2b': {
       id: '/_app/b2b'
       path: '/b2b'
@@ -315,8 +346,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppHistorySessionIdRouteImport
       parentRoute: typeof AppHistoryRoute
     }
+    '/_app/baki/$customerId': {
+      id: '/_app/baki/$customerId'
+      path: '/$customerId'
+      fullPath: '/baki/$customerId'
+      preLoaderRoute: typeof AppBakiCustomerIdRouteImport
+      parentRoute: typeof AppBakiRoute
+    }
   }
 }
+
+interface AppBakiRouteChildren {
+  AppBakiCustomerIdRoute: typeof AppBakiCustomerIdRoute
+}
+
+const AppBakiRouteChildren: AppBakiRouteChildren = {
+  AppBakiCustomerIdRoute: AppBakiCustomerIdRoute,
+}
+
+const AppBakiRouteWithChildren =
+  AppBakiRoute._addFileChildren(AppBakiRouteChildren)
 
 interface AppHistoryRouteChildren {
   AppHistorySessionIdRoute: typeof AppHistorySessionIdRoute
@@ -332,6 +381,7 @@ const AppHistoryRouteWithChildren = AppHistoryRoute._addFileChildren(
 
 interface AppRouteChildren {
   AppB2bRoute: typeof AppB2bRoute
+  AppBakiRoute: typeof AppBakiRouteWithChildren
   AppBankingRoute: typeof AppBankingRoute
   AppCashRoute: typeof AppCashRoute
   AppDashboardRoute: typeof AppDashboardRoute
@@ -346,6 +396,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppB2bRoute: AppB2bRoute,
+  AppBakiRoute: AppBakiRouteWithChildren,
   AppBankingRoute: AppBankingRoute,
   AppCashRoute: AppCashRoute,
   AppDashboardRoute: AppDashboardRoute,
