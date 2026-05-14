@@ -39,13 +39,16 @@ function Dashboard() {
         ? supabase.from("b2b_transactions").select("direction,amount,status").eq("session_id", sessId)
         : supabase.from("b2b_transactions").select("direction,amount,status").gte("txn_date", iso);
 
-      const [products, balances, sales, mb, b2b] = await Promise.all([
+      const [products, balances, sales, mb, b2b, accBal] = await Promise.all([
         supabase.from("products").select("id", { count: "exact", head: true }),
         sessId ? supabase.from("session_balances").select("*").eq("session_id", sessId).eq("kind", "opening") : Promise.resolve({ data: [] as any[] }),
         baseSales,
         baseMb,
         baseB2b,
+        supabase.from("account_balances").select("amount,label,account_key").order("sort_order", { ascending: true }),
       ]);
+      const accountsTotal = (accBal.data ?? []).reduce((s: number, r: any) => s + Number(r.amount), 0);
+      const accounts = accBal.data ?? [];
 
       const openingTotal = (balances.data ?? []).reduce((s, r) => s + Number(r.amount), 0);
       const salesTotal = (sales.data ?? []).reduce((s, r) => s + Number(r.total), 0);
@@ -68,6 +71,8 @@ function Dashboard() {
         b2bNet: b2bRecv - b2bSent,
         salesByProvider,
         salesCount: sales.data?.length ?? 0,
+        accountsTotal,
+        accounts,
       };
     },
   });
@@ -122,6 +127,34 @@ function Dashboard() {
           </div>
         </Card>
       )}
+
+      {/* My balances summary */}
+      <Link to="/balances" className="block">
+        <Card className="p-4 shadow-card border-2 border-primary/30 active:scale-[0.99] transition">
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-2">
+              <Wallet className="h-5 w-5 text-primary" />
+              <p className="font-bold">আমার ব্যালেন্স</p>
+            </div>
+            <p className="text-2xl font-bold text-primary">৳ {fmt(data?.accountsTotal ?? 0)}</p>
+          </div>
+          {data?.accounts && data.accounts.length > 0 ? (
+            <div className="grid grid-cols-2 gap-x-3 gap-y-1 mt-2">
+              {data.accounts.slice(0, 6).map((a: any) => (
+                <div key={a.account_key} className="flex items-center justify-between text-xs">
+                  <span className="text-muted-foreground truncate pr-2">{a.label}</span>
+                  <span className="font-semibold">৳{fmt(Number(a.amount))}</span>
+                </div>
+              ))}
+              {data.accounts.length > 6 && (
+                <p className="text-[10px] text-muted-foreground col-span-2">+{data.accounts.length - 6} টি আরো</p>
+              )}
+            </div>
+          ) : (
+            <p className="text-xs text-muted-foreground">কোথায় কত আছে এক জায়গায় লিখে রাখুন — চাপ দিন</p>
+          )}
+        </Card>
+      </Link>
 
       {/* Today / session summary */}
       <div className="grid grid-cols-2 gap-3">

@@ -20,6 +20,7 @@ import { Route as AppHistoryRouteImport } from './routes/_app/history'
 import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
 import { Route as AppCashRouteImport } from './routes/_app/cash'
 import { Route as AppBankingRouteImport } from './routes/_app/banking'
+import { Route as AppBalancesRouteImport } from './routes/_app/balances'
 import { Route as AppBakiRouteImport } from './routes/_app/baki'
 import { Route as AppB2bRouteImport } from './routes/_app/b2b'
 import { Route as AppProductsIndexRouteImport } from './routes/_app/products.index'
@@ -82,6 +83,11 @@ const AppBankingRoute = AppBankingRouteImport.update({
   path: '/banking',
   getParentRoute: () => AppRoute,
 } as any)
+const AppBalancesRoute = AppBalancesRouteImport.update({
+  id: '/balances',
+  path: '/balances',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppBakiRoute = AppBakiRouteImport.update({
   id: '/baki',
   path: '/baki',
@@ -123,6 +129,7 @@ export interface FileRoutesByFullPath {
   '/auth': typeof AuthRoute
   '/b2b': typeof AppB2bRoute
   '/baki': typeof AppBakiRouteWithChildren
+  '/balances': typeof AppBalancesRoute
   '/banking': typeof AppBankingRoute
   '/cash': typeof AppCashRoute
   '/dashboard': typeof AppDashboardRoute
@@ -142,6 +149,7 @@ export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/b2b': typeof AppB2bRoute
   '/baki': typeof AppBakiRouteWithChildren
+  '/balances': typeof AppBalancesRoute
   '/banking': typeof AppBankingRoute
   '/cash': typeof AppCashRoute
   '/dashboard': typeof AppDashboardRoute
@@ -163,6 +171,7 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/_app/b2b': typeof AppB2bRoute
   '/_app/baki': typeof AppBakiRouteWithChildren
+  '/_app/balances': typeof AppBalancesRoute
   '/_app/banking': typeof AppBankingRoute
   '/_app/cash': typeof AppCashRoute
   '/_app/dashboard': typeof AppDashboardRoute
@@ -184,6 +193,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/b2b'
     | '/baki'
+    | '/balances'
     | '/banking'
     | '/cash'
     | '/dashboard'
@@ -203,6 +213,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/b2b'
     | '/baki'
+    | '/balances'
     | '/banking'
     | '/cash'
     | '/dashboard'
@@ -223,6 +234,7 @@ export interface FileRouteTypes {
     | '/auth'
     | '/_app/b2b'
     | '/_app/baki'
+    | '/_app/balances'
     | '/_app/banking'
     | '/_app/cash'
     | '/_app/dashboard'
@@ -323,6 +335,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBankingRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/balances': {
+      id: '/_app/balances'
+      path: '/balances'
+      fullPath: '/balances'
+      preLoaderRoute: typeof AppBalancesRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/baki': {
       id: '/_app/baki'
       path: '/baki'
@@ -401,6 +420,7 @@ const AppHistoryRouteWithChildren = AppHistoryRoute._addFileChildren(
 interface AppRouteChildren {
   AppB2bRoute: typeof AppB2bRoute
   AppBakiRoute: typeof AppBakiRouteWithChildren
+  AppBalancesRoute: typeof AppBalancesRoute
   AppBankingRoute: typeof AppBankingRoute
   AppCashRoute: typeof AppCashRoute
   AppDashboardRoute: typeof AppDashboardRoute
@@ -417,6 +437,7 @@ interface AppRouteChildren {
 const AppRouteChildren: AppRouteChildren = {
   AppB2bRoute: AppB2bRoute,
   AppBakiRoute: AppBakiRouteWithChildren,
+  AppBalancesRoute: AppBalancesRoute,
   AppBankingRoute: AppBankingRoute,
   AppCashRoute: AppCashRoute,
   AppDashboardRoute: AppDashboardRoute,
