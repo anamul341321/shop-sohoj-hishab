@@ -128,6 +128,34 @@ function Dashboard() {
         </Card>
       )}
 
+      {/* My balances summary */}
+      <Link to="/balances" className="block">
+        <Card className="p-4 shadow-card border-2 border-primary/30 active:scale-[0.99] transition">
+          <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-2">
+              <Wallet className="h-5 w-5 text-primary" />
+              <p className="font-bold">আমার ব্যালেন্স</p>
+            </div>
+            <p className="text-2xl font-bold text-primary">৳ {fmt(data?.accountsTotal ?? 0)}</p>
+          </div>
+          {data?.accounts && data.accounts.length > 0 ? (
+            <div className="grid grid-cols-2 gap-x-3 gap-y-1 mt-2">
+              {data.accounts.slice(0, 6).map((a: any) => (
+                <div key={a.account_key} className="flex items-center justify-between text-xs">
+                  <span className="text-muted-foreground truncate pr-2">{a.label}</span>
+                  <span className="font-semibold">৳{fmt(Number(a.amount))}</span>
+                </div>
+              ))}
+              {data.accounts.length > 6 && (
+                <p className="text-[10px] text-muted-foreground col-span-2">+{data.accounts.length - 6} টি আরো</p>
+              )}
+            </div>
+          ) : (
+            <p className="text-xs text-muted-foreground">কোথায় কত আছে এক জায়গায় লিখে রাখুন — চাপ দিন</p>
+          )}
+        </Card>
+      </Link>
+
       {/* Today / session summary */}
       <div className="grid grid-cols-2 gap-3">
         <Card className="p-4 shadow-soft">
