@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { supabase } from "@/integrations/supabase/client";
 import { useAuth } from "@/hooks/useAuth";
@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { ArrowLeft, Plus, Trash2, Wallet, Loader2, Pencil, Check } from "lucide-react";
+import { ArrowLeft, Plus, Trash2, Wallet, Loader2, Pencil, Check, Camera } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_app/balances")({
@@ -21,8 +21,10 @@ function fmt(n: number) {
 
 const DEFAULTS: { key: string; label: string; color: string }[] = [
   { key: "cash", label: "নগদ টাকা (হাতে)", color: "bg-emerald-500" },
-  { key: "bkash", label: "bKash", color: "bg-pink-500" },
-  { key: "nagad", label: "Nagad", color: "bg-orange-500" },
+  { key: "bkash_personal", label: "bKash Personal", color: "bg-pink-500" },
+  { key: "bkash_agent", label: "bKash Agent", color: "bg-pink-600" },
+  { key: "nagad_personal", label: "Nagad Personal", color: "bg-orange-500" },
+  { key: "nagad_agent", label: "Nagad Agent", color: "bg-orange-600" },
   { key: "rocket", label: "Rocket", color: "bg-purple-500" },
   { key: "robi", label: "Robi রিটেইলার", color: "bg-red-500" },
   { key: "gp", label: "GP রিটেইলার", color: "bg-blue-500" },
@@ -37,9 +39,11 @@ function BalancesPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editVal, setEditVal] = useState("");
   const [busy, setBusy] = useState(false);
+  const [uploadingId, setUploadingId] = useState<string | null>(null);
   const [addOpen, setAddOpen] = useState(false);
   const [newLabel, setNewLabel] = useState("");
   const [newAmount, setNewAmount] = useState("");
+  const fileInputs = useRef<Record<string, HTMLInputElement | null>>({});
 
   const { data: rows = [], isLoading } = useQuery({
     queryKey: ["account-balances", user?.id],
@@ -59,7 +63,10 @@ function BalancesPage() {
     if (!user) return;
     const existing = new Set(rows.map((r: any) => r.account_key));
     const missing = DEFAULTS.filter((d) => !existing.has(d.key));
-    if (missing.length === 0) return;
+    if (missing.length === 0) {
+      toast.info("সব ডিফল্ট অ্যাকাউন্ট আগে থেকেই আছে");
+      return;
+    }
     setBusy(true);
     try {
       const inserts = missing.map((d, i) => ({
@@ -67,7 +74,7 @@ function BalancesPage() {
         account_key: d.key,
         label: d.label,
         amount: 0,
-        sort_order: i,
+        sort_order: DEFAULTS.findIndex((x) => x.key === d.key),
       }));
       const { error } = await supabase.from("account_balances").insert(inserts);
       if (error) throw error;
@@ -99,9 +106,12 @@ function BalancesPage() {
     }
   };
 
-  const remove = async (id: string) => {
+  const remove = async (row: any) => {
     if (!confirm("মুছে ফেলবেন?")) return;
-    const { error } = await supabase.from("account_balances").delete().eq("id", id);
+    if (row.image_path) {
+      await supabase.storage.from("account-icons").remove([row.image_path]);
+    }
+    const { error } = await supabase.from("account_balances").delete().eq("id", row.id);
     if (error) return toast.error(error.message);
     qc.invalidateQueries({ queryKey: ["account-balances"] });
     toast.success("মুছে ফেলা হয়েছে");
@@ -129,6 +139,35 @@ function BalancesPage() {
       toast.error(e.message);
     } finally {
       setBusy(false);
+    }
+  };
+
+  const onPickImage = async (row: any, file: File) => {
+    if (!user) return;
+    setUploadingId(row.id);
+    try {
+      const ext = file.name.split(".").pop() || "jpg";
+      const path = `${user.id}/${row.id}-${Date.now()}.${ext}`;
+      const { error: upErr } = await supabase.storage
+        .from("account-icons")
+        .upload(path, file, { upsert: true, contentType: file.type });
+      if (upErr) throw upErr;
+      const { data: pub } = supabase.storage.from("account-icons").getPublicUrl(path);
+      // remove old
+      if (row.image_path && row.image_path !== path) {
+        await supabase.storage.from("account-icons").remove([row.image_path]);
+      }
+      const { error } = await supabase
+        .from("account_balances")
+        .update({ image_url: pub.publicUrl, image_path: path })
+        .eq("id", row.id);
+      if (error) throw error;
+      qc.invalidateQueries({ queryKey: ["account-balances"] });
+      toast.success("ছবি যোগ হয়েছে");
+    } catch (e: any) {
+      toast.error(e.message);
+    } finally {
+      setUploadingId(null);
     }
   };
 
@@ -173,7 +212,41 @@ function BalancesPage() {
       <div className="space-y-2">
         {rows.map((r: any) => (
           <Card key={r.id} className="p-3 flex items-center gap-3 shadow-soft">
-            <div className={`h-10 w-10 rounded-full ${colorFor(r.account_key)} shrink-0`} />
+            <button
+              type="button"
+              onClick={() => fileInputs.current[r.id]?.click()}
+              className="relative h-12 w-12 shrink-0 rounded-full overflow-hidden group"
+              title="ছবি যোগ করুন"
+            >
+              {r.image_url ? (
+                <img src={r.image_url} alt={r.label} className="h-full w-full object-cover" />
+              ) : (
+                <div className={`h-full w-full ${colorFor(r.account_key)}`} />
+              )}
+              <span className="absolute inset-0 flex items-center justify-center bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity">
+                {uploadingId === r.id ? (
+                  <Loader2 className="h-4 w-4 text-white animate-spin" />
+                ) : (
+                  <Camera className="h-4 w-4 text-white" />
+                )}
+              </span>
+              {uploadingId === r.id && (
+                <span className="absolute inset-0 flex items-center justify-center bg-black/40">
+                  <Loader2 className="h-4 w-4 text-white animate-spin" />
+                </span>
+              )}
+              <input
+                ref={(el) => { fileInputs.current[r.id] = el; }}
+                type="file"
+                accept="image/*"
+                className="hidden"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  if (f) onPickImage(r, f);
+                  e.target.value = "";
+                }}
+              />
+            </button>
             <div className="flex-1 min-w-0">
               <p className="font-semibold text-sm truncate">{r.label}</p>
               {editingId === r.id ? (
@@ -203,7 +276,7 @@ function BalancesPage() {
                 <Pencil className="h-4 w-4" />
               </Button>
             )}
-            <Button size="icon" variant="ghost" onClick={() => remove(r.id)}>
+            <Button size="icon" variant="ghost" onClick={() => remove(r)}>
               <Trash2 className="h-4 w-4 text-destructive" />
             </Button>
           </Card>
@@ -236,6 +309,7 @@ function BalancesPage() {
             <Button onClick={addCustom} disabled={busy || !newLabel.trim()} className="w-full bg-gradient-primary">
               {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "সংরক্ষণ"}
             </Button>
+            <p className="text-xs text-muted-foreground text-center">অ্যাকাউন্ট তৈরির পর ছবিতে ট্যাপ করে গ্যালারি থেকে ছবি দিতে পারবেন</p>
           </div>
         </DialogContent>
       </Dialog>

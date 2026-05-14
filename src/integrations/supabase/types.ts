@@ -20,6 +20,8 @@ export type Database = {
           amount: number
           created_at: string
           id: string
+          image_path: string | null
+          image_url: string | null
           label: string
           sort_order: number
           updated_at: string
@@ -30,6 +32,8 @@ export type Database = {
           amount?: number
           created_at?: string
           id?: string
+          image_path?: string | null
+          image_url?: string | null
           label: string
           sort_order?: number
           updated_at?: string
@@ -40,6 +44,8 @@ export type Database = {
           amount?: number
           created_at?: string
           id?: string
+          image_path?: string | null
+          image_url?: string | null
           label?: string
           sort_order?: number
           updated_at?: string
