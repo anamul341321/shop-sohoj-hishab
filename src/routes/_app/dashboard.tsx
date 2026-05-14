@@ -39,13 +39,16 @@ function Dashboard() {
         ? supabase.from("b2b_transactions").select("direction,amount,status").eq("session_id", sessId)
         : supabase.from("b2b_transactions").select("direction,amount,status").gte("txn_date", iso);
 
-      const [products, balances, sales, mb, b2b] = await Promise.all([
+      const [products, balances, sales, mb, b2b, accBal] = await Promise.all([
         supabase.from("products").select("id", { count: "exact", head: true }),
         sessId ? supabase.from("session_balances").select("*").eq("session_id", sessId).eq("kind", "opening") : Promise.resolve({ data: [] as any[] }),
         baseSales,
         baseMb,
         baseB2b,
+        supabase.from("account_balances").select("amount,label,account_key").order("sort_order", { ascending: true }),
       ]);
+      const accountsTotal = (accBal.data ?? []).reduce((s: number, r: any) => s + Number(r.amount), 0);
+      const accounts = accBal.data ?? [];
 
       const openingTotal = (balances.data ?? []).reduce((s, r) => s + Number(r.amount), 0);
       const salesTotal = (sales.data ?? []).reduce((s, r) => s + Number(r.total), 0);
@@ -68,6 +71,8 @@ function Dashboard() {
         b2bNet: b2bRecv - b2bSent,
         salesByProvider,
         salesCount: sales.data?.length ?? 0,
+        accountsTotal,
+        accounts,
       };
     },
   });
