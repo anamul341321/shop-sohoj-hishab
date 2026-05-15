@@ -26,6 +26,8 @@ function BakiPage() {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [initAmount, setInitAmount] = useState("");
+  const [initNote, setInitNote] = useState("");
 
   const { data: customers = [] } = useQuery({
     queryKey: ["customers", user?.id],
