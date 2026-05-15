@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Plus, Search, UserPlus, Users, ChevronRight } from "lucide-react";
 import { toast } from "sonner";
 
-export const Route = createFileRoute("/_app/baki")({
+export const Route = createFileRoute("/_app/baki/")({
   component: BakiPage,
 });
 
