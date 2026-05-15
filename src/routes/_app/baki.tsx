@@ -26,6 +26,8 @@ function BakiPage() {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
+  const [initAmount, setInitAmount] = useState("");
+  const [initNote, setInitNote] = useState("");
 
   const { data: customers = [] } = useQuery({
     queryKey: ["customers", user?.id],
@@ -69,17 +71,32 @@ function BakiPage() {
   const onAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || !name.trim()) return;
-    const { error } = await supabase.from("customers").insert({
+    const { data: cust, error } = await supabase.from("customers").insert({
       user_id: user.id,
       name: name.trim(),
       phone: phone.trim() || null,
-    });
+    }).select().single();
     if (error) return toast.error(error.message);
+    const amt = Number(initAmount);
+    if (cust && amt > 0) {
+      const { error: e2 } = await supabase.from("customer_ledger").insert({
+        user_id: user.id,
+        customer_id: cust.id,
+        kind: "credit",
+        amount: amt,
+        payment_method: "cash",
+        note: initNote.trim() || null,
+      });
+      if (e2) return toast.error(e2.message);
+    }
     toast.success("গ্রাহক যোগ হয়েছে");
     setOpen(false);
     setName("");
     setPhone("");
+    setInitAmount("");
+    setInitNote("");
     qc.invalidateQueries({ queryKey: ["customers"] });
+    qc.invalidateQueries({ queryKey: ["customer-ledger-all"] });
   };
 
   return (
@@ -103,6 +120,22 @@ function BakiPage() {
               <div>
                 <Label>মোবাইল নম্বর</Label>
                 <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="017XXXXXXXX" />
+              </div>
+              <div>
+                <Label>বাকির পরিমাণ (ঐচ্ছিক)</Label>
+                <Input
+                  type="number"
+                  inputMode="decimal"
+                  step="0.01"
+                  value={initAmount}
+                  onChange={(e) => setInitAmount(e.target.value)}
+                  placeholder="০"
+                  className="h-11 text-lg font-bold"
+                />
+              </div>
+              <div>
+                <Label>মন্তব্য (ঐচ্ছিক)</Label>
+                <Input value={initNote} onChange={(e) => setInitNote(e.target.value)} placeholder="যেমন: মিনিট কার্ড" />
               </div>
               <Button type="submit" className="w-full bg-gradient-primary">সংরক্ষণ</Button>
             </form>
