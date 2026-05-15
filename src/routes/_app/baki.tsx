@@ -71,17 +71,32 @@ function BakiPage() {
   const onAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || !name.trim()) return;
-    const { error } = await supabase.from("customers").insert({
+    const { data: cust, error } = await supabase.from("customers").insert({
       user_id: user.id,
       name: name.trim(),
       phone: phone.trim() || null,
-    });
+    }).select().single();
     if (error) return toast.error(error.message);
+    const amt = Number(initAmount);
+    if (cust && amt > 0) {
+      const { error: e2 } = await supabase.from("customer_ledger").insert({
+        user_id: user.id,
+        customer_id: cust.id,
+        kind: "credit",
+        amount: amt,
+        payment_method: "cash",
+        note: initNote.trim() || null,
+      });
+      if (e2) return toast.error(e2.message);
+    }
     toast.success("গ্রাহক যোগ হয়েছে");
     setOpen(false);
     setName("");
     setPhone("");
+    setInitAmount("");
+    setInitNote("");
     qc.invalidateQueries({ queryKey: ["customers"] });
+    qc.invalidateQueries({ queryKey: ["customer-ledger-all"] });
   };
 
   return (
