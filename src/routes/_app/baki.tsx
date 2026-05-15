@@ -121,6 +121,22 @@ function BakiPage() {
                 <Label>মোবাইল নম্বর</Label>
                 <Input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="017XXXXXXXX" />
               </div>
+              <div>
+                <Label>বাকির পরিমাণ (ঐচ্ছিক)</Label>
+                <Input
+                  type="number"
+                  inputMode="decimal"
+                  step="0.01"
+                  value={initAmount}
+                  onChange={(e) => setInitAmount(e.target.value)}
+                  placeholder="০"
+                  className="h-11 text-lg font-bold"
+                />
+              </div>
+              <div>
+                <Label>মন্তব্য (ঐচ্ছিক)</Label>
+                <Input value={initNote} onChange={(e) => setInitNote(e.target.value)} placeholder="যেমন: মিনিট কার্ড" />
+              </div>
               <Button type="submit" className="w-full bg-gradient-primary">সংরক্ষণ</Button>
             </form>
           </DialogContent>
