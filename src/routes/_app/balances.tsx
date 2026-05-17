@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { ArrowLeft, Plus, Trash2, Wallet, Loader2, Pencil, Check, Camera } from "lucide-react";
+import { ArrowLeft, Plus, Trash2, Wallet, Loader2, Pencil, Camera, Minus, Equal } from "lucide-react";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/_app/balances")({
