@@ -36,8 +36,10 @@ const DEFAULTS: { key: string; label: string; color: string }[] = [
 function BalancesPage() {
   const { user } = useAuth();
   const qc = useQueryClient();
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [editVal, setEditVal] = useState("");
+  const [adjustRow, setAdjustRow] = useState<any | null>(null);
+  const [adjustMode, setAdjustMode] = useState<"add" | "sub" | "set">("add");
+  const [adjustVal, setAdjustVal] = useState("");
+  const [adjustNote, setAdjustNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [uploadingId, setUploadingId] = useState<string | null>(null);
   const [addOpen, setAddOpen] = useState(false);
