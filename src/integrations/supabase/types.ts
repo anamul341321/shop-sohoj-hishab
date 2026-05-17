@@ -141,7 +141,10 @@ export type Database = {
       }
       cash_movements: {
         Row: {
+          account_key: string | null
           amount: number
+          category: string
+          counter_account: string | null
           created_at: string
           id: string
           note: string | null
@@ -150,7 +153,10 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          account_key?: string | null
           amount: number
+          category?: string
+          counter_account?: string | null
           created_at?: string
           id?: string
           note?: string | null
@@ -159,7 +165,10 @@ export type Database = {
           user_id: string
         }
         Update: {
+          account_key?: string | null
           amount?: number
+          category?: string
+          counter_account?: string | null
           created_at?: string
           id?: string
           note?: string | null
