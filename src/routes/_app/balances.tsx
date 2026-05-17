@@ -274,33 +274,19 @@ function BalancesPage() {
             </button>
             <div className="flex-1 min-w-0">
               <p className="font-semibold text-sm truncate">{r.label}</p>
-              {editingId === r.id ? (
-                <Input
-                  type="number"
-                  inputMode="decimal"
-                  autoFocus
-                  value={editVal}
-                  onChange={(e) => setEditVal(e.target.value)}
-                  onKeyDown={(e) => { if (e.key === "Enter") saveEdit(r.id); }}
-                  className="h-8 mt-1"
-                />
-              ) : (
-                <p className="text-lg font-bold">৳ {fmt(Number(r.amount))}</p>
-              )}
+              <p className="text-lg font-bold">৳ {fmt(Number(r.amount))}</p>
+              <div className="flex gap-1 mt-1">
+                <Button size="sm" variant="outline" className="h-7 px-2 text-xs" onClick={() => openAdjust(r, "add")}>
+                  <Plus className="h-3 w-3 mr-0.5" /> যোগ
+                </Button>
+                <Button size="sm" variant="outline" className="h-7 px-2 text-xs" onClick={() => openAdjust(r, "sub")}>
+                  <Minus className="h-3 w-3 mr-0.5" /> বিয়োগ
+                </Button>
+                <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onClick={() => openAdjust(r, "set")}>
+                  <Equal className="h-3 w-3 mr-0.5" /> সেট
+                </Button>
+              </div>
             </div>
-            {editingId === r.id ? (
-              <Button size="icon" variant="ghost" disabled={busy} onClick={() => saveEdit(r.id)}>
-                <Check className="h-4 w-4 text-success" />
-              </Button>
-            ) : (
-              <Button
-                size="icon"
-                variant="ghost"
-                onClick={() => { setEditingId(r.id); setEditVal(String(r.amount)); }}
-              >
-                <Pencil className="h-4 w-4" />
-              </Button>
-            )}
             <Button size="icon" variant="ghost" onClick={() => remove(r)}>
               <Trash2 className="h-4 w-4 text-destructive" />
             </Button>
