@@ -89,18 +89,41 @@ function BalancesPage() {
     }
   };
 
-  const saveEdit = async (id: string) => {
+  const openAdjust = (r: any, mode: "add" | "sub" | "set") => {
+    setAdjustRow(r);
+    setAdjustMode(mode);
+    setAdjustVal(mode === "set" ? String(r.amount) : "");
+    setAdjustNote("");
+  };
+
+  const saveAdjust = async () => {
+    if (!adjustRow) return;
+    const v = Number(adjustVal || 0);
+    if (!v && adjustMode !== "set") return toast.error("টাকার পরিমাণ দিন");
+    const current = Number(adjustRow.amount);
+    const next =
+      adjustMode === "add" ? current + v :
+      adjustMode === "sub" ? current - v : v;
     setBusy(true);
     try {
       const { error } = await supabase
         .from("account_balances")
-        .update({ amount: Number(editVal || 0) })
-        .eq("id", id);
+        .update({ amount: next })
+        .eq("id", adjustRow.id);
       if (error) throw error;
-      setEditingId(null);
+      // log to cash_movements for history
+      if (user && adjustMode !== "set") {
+        await supabase.from("cash_movements").insert({
+          user_id: user.id,
+          source: `balance_${adjustMode}:${adjustRow.account_key}`,
+          amount: adjustMode === "add" ? v : -v,
+          note: adjustNote.trim() || `${adjustRow.label} ${adjustMode === "add" ? "যোগ" : "বিয়োগ"}`,
+        });
+      }
+      setAdjustRow(null);
       qc.invalidateQueries({ queryKey: ["account-balances"] });
       qc.invalidateQueries({ queryKey: ["dashboard"] });
-      toast.success("সেভ হয়েছে");
+      toast.success(`৳${fmt(next)} হয়েছে`);
     } catch (e: any) {
       toast.error(e.message);
     } finally {
