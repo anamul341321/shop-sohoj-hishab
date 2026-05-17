@@ -324,6 +324,52 @@ function BalancesPage() {
           </div>
         </DialogContent>
       </Dialog>
+
+      <Dialog open={!!adjustRow} onOpenChange={(o) => !o && setAdjustRow(null)}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>
+              {adjustRow?.label} — {adjustMode === "add" ? "টাকা যোগ" : adjustMode === "sub" ? "টাকা বিয়োগ" : "নতুন ব্যালেন্স সেট"}
+            </DialogTitle>
+          </DialogHeader>
+          <div className="space-y-3">
+            <div className="bg-muted rounded-lg p-3">
+              <p className="text-xs text-muted-foreground">বর্তমান</p>
+              <p className="text-xl font-bold">৳ {fmt(Number(adjustRow?.amount || 0))}</p>
+            </div>
+            <div>
+              <Label>{adjustMode === "set" ? "নতুন মোট ব্যালেন্স" : "পরিমাণ"}</Label>
+              <Input
+                type="number"
+                inputMode="decimal"
+                step="0.01"
+                autoFocus
+                value={adjustVal}
+                onChange={(e) => setAdjustVal(e.target.value)}
+                onKeyDown={(e) => { if (e.key === "Enter") saveAdjust(); }}
+                placeholder="0"
+              />
+            </div>
+            {adjustMode !== "set" && adjustVal && (
+              <div className="bg-gradient-primary text-primary-foreground rounded-lg p-3">
+                <p className="text-xs opacity-90">নতুন ব্যালেন্স হবে</p>
+                <p className="text-2xl font-bold">
+                  ৳ {fmt(Number(adjustRow?.amount || 0) + (adjustMode === "add" ? 1 : -1) * Number(adjustVal || 0))}
+                </p>
+              </div>
+            )}
+            {adjustMode !== "set" && (
+              <div>
+                <Label>মন্তব্য (ঐচ্ছিক)</Label>
+                <Input value={adjustNote} onChange={(e) => setAdjustNote(e.target.value)} placeholder="কেন? কোথা থেকে?" />
+              </div>
+            )}
+            <Button onClick={saveAdjust} disabled={busy} className="w-full bg-gradient-primary h-11">
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "সংরক্ষণ"}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
