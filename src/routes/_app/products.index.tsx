@@ -130,7 +130,7 @@ function ProductsList() {
               </div>
             </Card>
           </Link>
-        ))}
+        );})}
       </div>
     </div>
   );
