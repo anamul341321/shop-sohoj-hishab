@@ -12,6 +12,10 @@ import { Camera, ArrowLeft, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "@tanstack/react-router";
 import { CATEGORIES } from "@/lib/categories";
+import { TELCOS, RECHARGE_PRESETS, CARD_AMOUNTS } from "@/lib/telco";
+import { cn } from "@/lib/utils";
+
+const RECHARGE_CATS = new Set(["recharge", "flexiload", "card"]);
 
 export const Route = createFileRoute("/_app/products/add")({
   component: AddProduct,
