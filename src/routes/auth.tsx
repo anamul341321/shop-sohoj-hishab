@@ -82,6 +82,9 @@ function AuthPage() {
                 <Button type="submit" disabled={busy} className="w-full bg-gradient-primary">
                   {busy ? "Ekhuni..." : "Login korun"}
                 </Button>
+                <a href="/forgot-password" className="block text-center text-sm text-primary hover:underline">
+                  পাসওয়ার্ড ভুলে গেছেন?
+                </a>
               </form>
             </TabsContent>
 
