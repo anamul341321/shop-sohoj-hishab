@@ -12,6 +12,10 @@ import { Camera, ArrowLeft, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "@tanstack/react-router";
 import { CATEGORIES } from "@/lib/categories";
+import { TELCOS, RECHARGE_PRESETS, CARD_AMOUNTS } from "@/lib/telco";
+import { cn } from "@/lib/utils";
+
+const RECHARGE_CATS = new Set(["recharge", "flexiload", "card"]);
 
 export const Route = createFileRoute("/_app/products/add")({
   component: AddProduct,
@@ -116,6 +120,73 @@ function AddProduct() {
             </SelectContent>
           </Select>
         </div>
+
+        {RECHARGE_CATS.has(category) && (
+          <Card className="p-3 space-y-3 bg-muted/40">
+            <div>
+              <Label className="text-xs text-muted-foreground">📡 সিম কোম্পানি বাছুন</Label>
+              <div className="flex flex-wrap gap-2 mt-2">
+                {TELCOS.map((t) => {
+                  const active = name.startsWith(t.label);
+                  return (
+                    <button
+                      type="button"
+                      key={t.v}
+                      onClick={() => {
+                        const rest = TELCOS.reduce((acc, x) => acc.replace(new RegExp(`^${x.label}\\s*`), ""), name);
+                        setName(`${t.label} ${rest}`.trim());
+                      }}
+                      className={cn(
+                        "px-3 py-1.5 rounded-full text-xs font-bold shadow-sm transition active:scale-95",
+                        active ? `${t.color} ${t.textColor} ring-2 ring-offset-1 ring-foreground/20` : `${t.color} ${t.textColor} opacity-80`
+                      )}
+                    >
+                      {t.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+            <div>
+              <Label className="text-xs text-muted-foreground">🎴 ধরন</Label>
+              <div className="flex flex-wrap gap-2 mt-2">
+                {RECHARGE_PRESETS.map((p) => (
+                  <button
+                    type="button"
+                    key={p.suffix}
+                    onClick={() => {
+                      const cleaned = RECHARGE_PRESETS.reduce((acc, x) => acc.replace(x.suffix, "").trim(), name);
+                      const withAmt = cleaned.replace(/৳\s*\d+/g, "").trim();
+                      setName(`${withAmt} ${p.suffix}`.replace(/\s+/g, " ").trim());
+                    }}
+                    className="px-3 py-1.5 rounded-full text-xs font-semibold bg-card border border-border active:scale-95"
+                  >
+                    {p.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <Label className="text-xs text-muted-foreground">💰 দাম (৳)</Label>
+              <div className="flex flex-wrap gap-2 mt-2">
+                {CARD_AMOUNTS.map((amt) => (
+                  <button
+                    type="button"
+                    key={amt}
+                    onClick={() => {
+                      const cleaned = name.replace(/৳\s*\d+/g, "").trim();
+                      setName(`${cleaned} ৳${amt}`.replace(/\s+/g, " ").trim());
+                      setSell(String(amt));
+                    }}
+                    className="px-3 py-1.5 rounded-lg text-xs font-bold bg-primary/10 text-primary border border-primary/30 active:scale-95"
+                  >
+                    ৳{amt}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </Card>
+        )}
 
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-2">

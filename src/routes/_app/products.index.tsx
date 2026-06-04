@@ -8,7 +8,13 @@ import { Input } from "@/components/ui/input";
 import { Plus, Search, Package, Layers } from "lucide-react";
 import { useState } from "react";
 import { categoryEmoji } from "@/lib/categories";
+import { TELCOS } from "@/lib/telco";
 import { cn } from "@/lib/utils";
+
+function detectTelco(name: string) {
+  const lower = name.toLowerCase();
+  return TELCOS.find((t) => lower.includes(t.label.toLowerCase()) || lower.includes(t.short.toLowerCase()));
+}
 
 export const Route = createFileRoute("/_app/products/")({
   component: ProductsList,
@@ -101,11 +107,17 @@ function ProductsList() {
       )}
 
       <div className="space-y-3">
-        {filtered.map((p) => (
+        {filtered.map((p) => {
+          const telco = detectTelco(p.name);
+          return (
           <Link key={p.id} to="/products/$id" params={{ id: p.id }}>
             <Card className="p-3 flex gap-3 items-center shadow-soft active:scale-[0.99] transition">
               {p.image_url ? (
                 <img src={p.image_url} alt={p.name} className="h-16 w-16 rounded-lg object-cover bg-muted" />
+              ) : telco ? (
+                <div className={cn("h-16 w-16 rounded-lg flex items-center justify-center font-extrabold text-sm shadow-md", telco.color, telco.textColor)}>
+                  {telco.short}
+                </div>
               ) : (
                 <div className="h-16 w-16 rounded-lg bg-muted flex items-center justify-center text-2xl">
                   {categoryEmoji(p.category)}
@@ -118,7 +130,7 @@ function ProductsList() {
               </div>
             </Card>
           </Link>
-        ))}
+        );})}
       </div>
     </div>
   );
