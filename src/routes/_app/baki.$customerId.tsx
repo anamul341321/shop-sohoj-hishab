@@ -355,7 +355,7 @@ function CustomerDetail() {
             </div>
             <Input placeholder="মন্তব্য (ঐচ্ছিক)" value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} />
 
-            {form.kind === "payment" && !editing && (
+            {!editing && (
               <div>
                 <Label className="mb-1 block">গ্রাহকের স্বাক্ষর (ঐচ্ছিক)</Label>
                 <SignaturePad onChange={setSigData} />
