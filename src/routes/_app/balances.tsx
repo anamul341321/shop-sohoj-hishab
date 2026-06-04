@@ -398,21 +398,19 @@ function BalancesPage() {
           </TabsList>
           <TabsContent value="all" className="space-y-2 mt-3">
             {movements.length === 0 && <Card className="p-6 text-center text-sm text-muted-foreground">কোনো লেনদেন নেই</Card>}
-            {movements.filter((m: any) => !(m.category === "transfer" && Number(m.amount) < 0)).map((m: any) =>
-              renderRow(m, m.category === "income" ? "in" : m.category === "expense" ? "out" : m.category === "transfer" ? "transfer" : (Number(m.amount) >= 0 ? "in" : "out"))
-            )}
+            {movements.map((m: any) => renderRow(m))}
           </TabsContent>
           <TabsContent value="in" className="space-y-2 mt-3">
             {income.length === 0 && <Card className="p-6 text-center text-sm text-muted-foreground">কিছু আসেনি</Card>}
-            {income.map((m: any) => renderRow(m, "in"))}
+            {income.map((m: any) => renderRow(m))}
           </TabsContent>
           <TabsContent value="out" className="space-y-2 mt-3">
             {expense.length === 0 && <Card className="p-6 text-center text-sm text-muted-foreground">কিছু যায়নি</Card>}
-            {expense.map((m: any) => renderRow(m, "out"))}
+            {expense.map((m: any) => renderRow(m))}
           </TabsContent>
           <TabsContent value="tr" className="space-y-2 mt-3">
             {transfers.length === 0 && <Card className="p-6 text-center text-sm text-muted-foreground">কোনো স্থানান্তর নেই</Card>}
-            {transfers.map((m: any) => renderRow(m, "transfer"))}
+            {transfers.map((m: any) => renderRow(m))}
           </TabsContent>
         </Tabs>
       </div>
