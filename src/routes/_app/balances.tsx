@@ -237,37 +237,42 @@ function BalancesPage() {
   const total = rows.reduce((s: number, r: any) => s + Number(r.amount), 0);
   const colorFor = (key: string) => DEFAULTS.find((d) => d.key === key)?.color ?? "bg-slate-500";
 
-  const income = movements.filter((m: any) => m.category === "income");
-  const expense = movements.filter((m: any) => m.category === "expense");
-  const transfers = movements.filter((m: any) => m.category === "transfer" && Number(m.amount) > 0);
-  const totalIncome = income.reduce((s: number, m: any) => s + Number(m.amount), 0);
-  const totalExpense = expense.reduce((s: number, m: any) => s + Math.abs(Number(m.amount)), 0);
+  const income = movements.filter((m: any) => Number(m.amount) > 0 && m.category !== "transfer");
+  const expense = movements.filter((m: any) => Number(m.amount) < 0 && m.category !== "transfer");
+  const transfers = movements.filter((m: any) => m.category === "transfer");
+  const totalIncome = movements.filter((m: any) => m.category === "income").reduce((s: number, m: any) => s + Number(m.amount), 0);
+  const totalExpense = movements.filter((m: any) => m.category === "expense").reduce((s: number, m: any) => s + Math.abs(Number(m.amount)), 0);
 
-  const renderRow = (m: any, kind: "in" | "out" | "transfer") => (
-    <Card key={m.id} className="p-3 flex items-center gap-3 shadow-soft">
-      <div className={`h-9 w-9 rounded-full flex items-center justify-center text-white shrink-0 ${
-        kind === "in" ? "bg-success" : kind === "out" ? "bg-destructive" : "bg-primary"
-      }`}>
-        {kind === "in" ? <ArrowDownLeft className="h-4 w-4" /> :
-         kind === "out" ? <ArrowUpRight className="h-4 w-4" /> :
-         <ArrowRightLeft className="h-4 w-4" />}
-      </div>
-      <div className="flex-1 min-w-0">
-        <p className="text-sm font-semibold truncate">{m.note || "—"}</p>
-        <p className="text-[10px] text-muted-foreground">
-          {kind === "transfer"
-            ? `${labelByKey[m.counter_account] || m.counter_account || "?"} → ${labelByKey[m.account_key] || m.account_key}`
-            : `${labelByKey[m.account_key] || m.account_key || ""}`}
-          {" • "}{new Date(m.created_at).toLocaleString("bn-BD")}
+  const renderRow = (m: any) => {
+    const amt = Number(m.amount);
+    const isOut = amt < 0;
+    const isTransfer = m.category === "transfer";
+    const accLabel = labelByKey[m.account_key] || m.account_key || "";
+    const counterLabel = m.counter_account ? (labelByKey[m.counter_account] || m.counter_account) : "";
+    const dotColor = colorFor(m.account_key);
+    return (
+      <Card key={m.id} className="p-3 flex items-center gap-3 shadow-soft">
+        <div className={`h-9 w-9 rounded-full flex items-center justify-center text-white shrink-0 ${dotColor}`}>
+          {isTransfer ? <ArrowRightLeft className="h-4 w-4" /> :
+           isOut ? <ArrowUpRight className="h-4 w-4" /> : <ArrowDownLeft className="h-4 w-4" />}
+        </div>
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-semibold truncate">
+            <span className={isOut ? "text-destructive" : "text-success"}>{accLabel}</span>
+            {isTransfer && counterLabel && (
+              <span className="text-muted-foreground"> {isOut ? "→" : "←"} {counterLabel}</span>
+            )}
+          </p>
+          <p className="text-[10px] text-muted-foreground truncate">
+            {m.note || "—"} • {new Date(m.created_at).toLocaleString("bn-BD")}
+          </p>
+        </div>
+        <p className={`font-bold text-sm whitespace-nowrap ${isOut ? "text-destructive" : "text-success"}`}>
+          {isOut ? "-" : "+"}৳{fmt(Math.abs(amt))}
         </p>
-      </div>
-      <p className={`font-bold text-sm whitespace-nowrap ${
-        kind === "out" ? "text-destructive" : kind === "in" ? "text-success" : "text-primary"
-      }`}>
-        {kind === "out" ? "-" : "+"}৳{fmt(Math.abs(Number(m.amount)))}
-      </p>
-    </Card>
-  );
+      </Card>
+    );
+  };
 
   const otherAccounts = adjustRow ? rows.filter((r: any) => r.id !== adjustRow.id) : [];
 
