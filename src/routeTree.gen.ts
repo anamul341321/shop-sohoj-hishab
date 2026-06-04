@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AppStockBuyRouteImport } from './routes/_app/stock-buy'
 import { Route as AppSessionRouteImport } from './routes/_app/session'
 import { Route as AppScanRouteImport } from './routes/_app/scan'
 import { Route as AppQuickRouteImport } from './routes/_app/quick'
@@ -42,6 +43,11 @@ const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AppStockBuyRoute = AppStockBuyRouteImport.update({
+  id: '/stock-buy',
+  path: '/stock-buy',
+  getParentRoute: () => AppRoute,
 } as any)
 const AppSessionRoute = AppSessionRouteImport.update({
   id: '/session',
@@ -137,6 +143,7 @@ export interface FileRoutesByFullPath {
   '/quick': typeof AppQuickRoute
   '/scan': typeof AppScanRoute
   '/session': typeof AppSessionRoute
+  '/stock-buy': typeof AppStockBuyRoute
   '/baki/$customerId': typeof AppBakiCustomerIdRoute
   '/history/$sessionId': typeof AppHistorySessionIdRoute
   '/products/$id': typeof AppProductsIdRoute
@@ -157,6 +164,7 @@ export interface FileRoutesByTo {
   '/quick': typeof AppQuickRoute
   '/scan': typeof AppScanRoute
   '/session': typeof AppSessionRoute
+  '/stock-buy': typeof AppStockBuyRoute
   '/baki/$customerId': typeof AppBakiCustomerIdRoute
   '/history/$sessionId': typeof AppHistorySessionIdRoute
   '/products/$id': typeof AppProductsIdRoute
@@ -179,6 +187,7 @@ export interface FileRoutesById {
   '/_app/quick': typeof AppQuickRoute
   '/_app/scan': typeof AppScanRoute
   '/_app/session': typeof AppSessionRoute
+  '/_app/stock-buy': typeof AppStockBuyRoute
   '/_app/baki/$customerId': typeof AppBakiCustomerIdRoute
   '/_app/history/$sessionId': typeof AppHistorySessionIdRoute
   '/_app/products/$id': typeof AppProductsIdRoute
@@ -201,6 +210,7 @@ export interface FileRouteTypes {
     | '/quick'
     | '/scan'
     | '/session'
+    | '/stock-buy'
     | '/baki/$customerId'
     | '/history/$sessionId'
     | '/products/$id'
@@ -221,6 +231,7 @@ export interface FileRouteTypes {
     | '/quick'
     | '/scan'
     | '/session'
+    | '/stock-buy'
     | '/baki/$customerId'
     | '/history/$sessionId'
     | '/products/$id'
@@ -242,6 +253,7 @@ export interface FileRouteTypes {
     | '/_app/quick'
     | '/_app/scan'
     | '/_app/session'
+    | '/_app/stock-buy'
     | '/_app/baki/$customerId'
     | '/_app/history/$sessionId'
     | '/_app/products/$id'
@@ -278,6 +290,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_app/stock-buy': {
+      id: '/_app/stock-buy'
+      path: '/stock-buy'
+      fullPath: '/stock-buy'
+      preLoaderRoute: typeof AppStockBuyRouteImport
+      parentRoute: typeof AppRoute
     }
     '/_app/session': {
       id: '/_app/session'
@@ -417,6 +436,7 @@ interface AppRouteChildren {
   AppQuickRoute: typeof AppQuickRoute
   AppScanRoute: typeof AppScanRoute
   AppSessionRoute: typeof AppSessionRoute
+  AppStockBuyRoute: typeof AppStockBuyRoute
   AppBakiCustomerIdRoute: typeof AppBakiCustomerIdRoute
   AppProductsIdRoute: typeof AppProductsIdRoute
   AppProductsAddRoute: typeof AppProductsAddRoute
@@ -435,6 +455,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppQuickRoute: AppQuickRoute,
   AppScanRoute: AppScanRoute,
   AppSessionRoute: AppSessionRoute,
+  AppStockBuyRoute: AppStockBuyRoute,
   AppBakiCustomerIdRoute: AppBakiCustomerIdRoute,
   AppProductsIdRoute: AppProductsIdRoute,
   AppProductsAddRoute: AppProductsAddRoute,
