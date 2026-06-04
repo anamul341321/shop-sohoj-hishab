@@ -8,7 +8,13 @@ import { Input } from "@/components/ui/input";
 import { Plus, Search, Package, Layers } from "lucide-react";
 import { useState } from "react";
 import { categoryEmoji } from "@/lib/categories";
+import { TELCOS } from "@/lib/telco";
 import { cn } from "@/lib/utils";
+
+function detectTelco(name: string) {
+  const lower = name.toLowerCase();
+  return TELCOS.find((t) => lower.includes(t.label.toLowerCase()) || lower.includes(t.short.toLowerCase()));
+}
 
 export const Route = createFileRoute("/_app/products/")({
   component: ProductsList,
