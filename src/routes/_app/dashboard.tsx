@@ -197,11 +197,11 @@ function Dashboard() {
       <div>
         <h2 className="text-sm font-semibold mb-2 text-muted-foreground">দ্রুত কাজ</h2>
         <div className="grid grid-cols-2 gap-3">
-          <Link to="/purchases" className="block">
-            <Card className="p-4 shadow-soft hover:shadow-card active:scale-[0.98] border-primary/30">
+          <Link to="/stock-buy" className="block">
+            <Card className="p-4 shadow-soft hover:shadow-card active:scale-[0.98] border-2 border-primary/40">
               <ShoppingBag className="h-7 w-7 text-primary mb-2" />
-              <p className="font-semibold text-sm">কেনার খাতা</p>
-              <p className="text-xs text-muted-foreground">যা কিনেছেন সব এক জায়গায়</p>
+              <p className="font-semibold text-sm">স্টক কেনা</p>
+              <p className="text-xs text-muted-foreground">কার্ড / ব্যালেন্স লোড</p>
             </Card>
           </Link>
           <Link to="/scan" className="block">
