@@ -295,9 +295,12 @@ function QuickPage() {
       {showProducts && (
         <div className="space-y-2">
           {filteredProducts.length === 0 && (
-            <Card className="p-6 text-center text-sm text-muted-foreground">
-              <Package className="h-10 w-10 mx-auto mb-2 opacity-50" />
-              কোনো পণ্য নেই। আগে স্টক যোগ করুন।
+            <Card className="p-6 text-center text-sm text-muted-foreground space-y-3">
+              <Package className="h-10 w-10 mx-auto opacity-50" />
+              <p>{q.trim() ? `"${q}" নামে কোনো পণ্য নেই` : "কোনো পণ্য নেই।"}</p>
+              <Link to="/products/add">
+                <Button size="sm" className="bg-gradient-primary"><Plus className="h-4 w-4 mr-1" />নতুন পণ্য যোগ করুন</Button>
+              </Link>
             </Card>
           )}
           {filteredProducts.map((p: any) => (
