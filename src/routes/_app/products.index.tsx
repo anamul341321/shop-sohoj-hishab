@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Plus, Search, Package } from "lucide-react";
 import { useState } from "react";
+import { CATEGORIES, categoryEmoji } from "@/lib/categories";
+import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_app/products/")({
   component: ProductsList,
@@ -15,6 +17,7 @@ export const Route = createFileRoute("/_app/products/")({
 function ProductsList() {
   const { user } = useAuth();
   const [q, setQ] = useState("");
+  const [cat, setCat] = useState<string>("all");
 
   const { data: products = [], isLoading } = useQuery({
     queryKey: ["products", user?.id],

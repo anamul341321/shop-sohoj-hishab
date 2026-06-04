@@ -56,6 +56,7 @@ function AddProduct() {
       const { error } = await supabase.from("products").insert({
         user_id: user.id,
         name,
+        category,
         buy_rate: Number(buy || 0),
         sell_rate: Number(sell || 0),
         stock: Number(stock || 0),
@@ -100,6 +101,20 @@ function AddProduct() {
         <div className="space-y-2">
           <Label>Product er naam *</Label>
           <Input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Coca Cola 500ml" />
+        </div>
+
+        <div className="space-y-2">
+          <Label>Category</Label>
+          <Select value={category} onValueChange={setCategory}>
+            <SelectTrigger className="h-11"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {CATEGORIES.map(c => (
+                <SelectItem key={c.v} value={c.v}>
+                  <span className="mr-2">{c.emoji}</span>{c.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
         <div className="grid grid-cols-2 gap-3">
