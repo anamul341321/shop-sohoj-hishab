@@ -7,9 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Camera, ArrowLeft, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "@tanstack/react-router";
+import { CATEGORIES } from "@/lib/categories";
 
 export const Route = createFileRoute("/_app/products/add")({
   component: AddProduct,
@@ -21,6 +23,7 @@ function AddProduct() {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [name, setName] = useState("");
+  const [category, setCategory] = useState<string>("general");
   const [buy, setBuy] = useState("");
   const [sell, setSell] = useState("");
   const [stock, setStock] = useState("0");
@@ -53,6 +56,7 @@ function AddProduct() {
       const { error } = await supabase.from("products").insert({
         user_id: user.id,
         name,
+        category,
         buy_rate: Number(buy || 0),
         sell_rate: Number(sell || 0),
         stock: Number(stock || 0),
@@ -97,6 +101,20 @@ function AddProduct() {
         <div className="space-y-2">
           <Label>Product er naam *</Label>
           <Input required value={name} onChange={(e) => setName(e.target.value)} placeholder="Coca Cola 500ml" />
+        </div>
+
+        <div className="space-y-2">
+          <Label>Category</Label>
+          <Select value={category} onValueChange={setCategory}>
+            <SelectTrigger className="h-11"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              {CATEGORIES.map(c => (
+                <SelectItem key={c.v} value={c.v}>
+                  <span className="mr-2">{c.emoji}</span>{c.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
         </div>
 
         <div className="grid grid-cols-2 gap-3">

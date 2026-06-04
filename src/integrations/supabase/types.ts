@@ -198,6 +198,8 @@ export type Database = {
           note: string | null
           payment_method: string
           session_id: string | null
+          signature_path: string | null
+          signature_url: string | null
           telco: string | null
           updated_at: string
           user_id: string
@@ -213,6 +215,8 @@ export type Database = {
           note?: string | null
           payment_method?: string
           session_id?: string | null
+          signature_path?: string | null
+          signature_url?: string | null
           telco?: string | null
           updated_at?: string
           user_id: string
@@ -228,6 +232,8 @@ export type Database = {
           note?: string | null
           payment_method?: string
           session_id?: string | null
+          signature_path?: string | null
+          signature_url?: string | null
           telco?: string | null
           updated_at?: string
           user_id?: string
@@ -249,6 +255,8 @@ export type Database = {
           name: string
           note: string | null
           phone: string | null
+          photo_path: string | null
+          photo_url: string | null
           updated_at: string
           user_id: string
         }
@@ -258,6 +266,8 @@ export type Database = {
           name: string
           note?: string | null
           phone?: string | null
+          photo_path?: string | null
+          photo_url?: string | null
           updated_at?: string
           user_id: string
         }
@@ -267,6 +277,8 @@ export type Database = {
           name?: string
           note?: string | null
           phone?: string | null
+          photo_path?: string | null
+          photo_url?: string | null
           updated_at?: string
           user_id?: string
         }
@@ -325,6 +337,7 @@ export type Database = {
       products: {
         Row: {
           buy_rate: number
+          category: string
           created_at: string
           id: string
           image_path: string | null
@@ -338,6 +351,7 @@ export type Database = {
         }
         Insert: {
           buy_rate?: number
+          category?: string
           created_at?: string
           id?: string
           image_path?: string | null
@@ -351,6 +365,7 @@ export type Database = {
         }
         Update: {
           buy_rate?: number
+          category?: string
           created_at?: string
           id?: string
           image_path?: string | null
