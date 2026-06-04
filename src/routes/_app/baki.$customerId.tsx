@@ -131,7 +131,7 @@ function CustomerDetail() {
         payment_method: form.payment_method,
         note: form.note.trim() || null,
       };
-      if (form.kind === "payment" && sigData) {
+      if (sigData) {
         const sig = await uploadSignature(sigData);
         payload.signature_url = sig.signature_url;
         payload.signature_path = sig.signature_path;
