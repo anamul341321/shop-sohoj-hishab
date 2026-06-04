@@ -7,9 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Camera, ArrowLeft, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Link } from "@tanstack/react-router";
+import { CATEGORIES } from "@/lib/categories";
 
 export const Route = createFileRoute("/_app/products/add")({
   component: AddProduct,
@@ -21,6 +23,7 @@ function AddProduct() {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [name, setName] = useState("");
+  const [category, setCategory] = useState<string>("general");
   const [buy, setBuy] = useState("");
   const [sell, setSell] = useState("");
   const [stock, setStock] = useState("0");

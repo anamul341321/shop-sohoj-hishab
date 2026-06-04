@@ -176,8 +176,12 @@ function BakiPage() {
                 className="block"
               >
                 <Card className="p-3 flex items-center gap-3 shadow-soft active:scale-[0.99] transition">
-                  <div className="h-11 w-11 rounded-full bg-gradient-primary text-primary-foreground flex items-center justify-center font-bold">
-                    {c.name?.[0]?.toUpperCase() ?? "?"}
+                  <div className="h-11 w-11 rounded-full overflow-hidden bg-gradient-primary text-primary-foreground flex items-center justify-center font-bold shrink-0">
+                    {c.photo_url ? (
+                      <img src={c.photo_url} alt={c.name} className="h-full w-full object-cover" />
+                    ) : (
+                      c.name?.[0]?.toUpperCase() ?? "?"
+                    )}
                   </div>
                   <div className="flex-1 min-w-0">
                     <p className="font-semibold text-sm truncate">{c.name}</p>
@@ -189,9 +193,9 @@ function BakiPage() {
                     ) : bal < 0 ? (
                       <p className="font-bold text-success">+৳ {fmt(-bal)}</p>
                     ) : (
-                      <p className="text-xs text-muted-foreground">পরিশোধিত</p>
+                      <span className="text-[10px] font-semibold bg-success/15 text-success px-2 py-0.5 rounded-full">পরিশোধিত</span>
                     )}
-                    <p className="text-[10px] text-muted-foreground">বাকি</p>
+                    <p className="text-[10px] text-muted-foreground mt-0.5">বাকি</p>
                   </div>
                   <ChevronRight className="h-4 w-4 text-muted-foreground" />
                 </Card>
