@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
@@ -25,11 +26,17 @@ import { Route as AppBalancesRouteImport } from './routes/_app/balances'
 import { Route as AppB2bRouteImport } from './routes/_app/b2b'
 import { Route as AppProductsIndexRouteImport } from './routes/_app/products.index'
 import { Route as AppBakiIndexRouteImport } from './routes/_app/baki.index'
+import { Route as AppProductsBulkAddRouteImport } from './routes/_app/products.bulk-add'
 import { Route as AppProductsAddRouteImport } from './routes/_app/products.add'
 import { Route as AppProductsIdRouteImport } from './routes/_app/products.$id'
 import { Route as AppHistorySessionIdRouteImport } from './routes/_app/history.$sessionId'
 import { Route as AppBakiCustomerIdRouteImport } from './routes/_app/baki.$customerId'
 
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
@@ -109,6 +116,11 @@ const AppBakiIndexRoute = AppBakiIndexRouteImport.update({
   path: '/baki/',
   getParentRoute: () => AppRoute,
 } as any)
+const AppProductsBulkAddRoute = AppProductsBulkAddRouteImport.update({
+  id: '/products/bulk-add',
+  path: '/products/bulk-add',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppProductsAddRoute = AppProductsAddRouteImport.update({
   id: '/products/add',
   path: '/products/add',
@@ -133,6 +145,7 @@ const AppBakiCustomerIdRoute = AppBakiCustomerIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/b2b': typeof AppB2bRoute
   '/balances': typeof AppBalancesRoute
   '/banking': typeof AppBankingRoute
@@ -148,12 +161,14 @@ export interface FileRoutesByFullPath {
   '/history/$sessionId': typeof AppHistorySessionIdRoute
   '/products/$id': typeof AppProductsIdRoute
   '/products/add': typeof AppProductsAddRoute
+  '/products/bulk-add': typeof AppProductsBulkAddRoute
   '/baki/': typeof AppBakiIndexRoute
   '/products/': typeof AppProductsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/b2b': typeof AppB2bRoute
   '/balances': typeof AppBalancesRoute
   '/banking': typeof AppBankingRoute
@@ -169,6 +184,7 @@ export interface FileRoutesByTo {
   '/history/$sessionId': typeof AppHistorySessionIdRoute
   '/products/$id': typeof AppProductsIdRoute
   '/products/add': typeof AppProductsAddRoute
+  '/products/bulk-add': typeof AppProductsBulkAddRoute
   '/baki': typeof AppBakiIndexRoute
   '/products': typeof AppProductsIndexRoute
 }
@@ -177,6 +193,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_app': typeof AppRouteWithChildren
   '/auth': typeof AuthRoute
+  '/forgot-password': typeof ForgotPasswordRoute
   '/_app/b2b': typeof AppB2bRoute
   '/_app/balances': typeof AppBalancesRoute
   '/_app/banking': typeof AppBankingRoute
@@ -192,6 +209,7 @@ export interface FileRoutesById {
   '/_app/history/$sessionId': typeof AppHistorySessionIdRoute
   '/_app/products/$id': typeof AppProductsIdRoute
   '/_app/products/add': typeof AppProductsAddRoute
+  '/_app/products/bulk-add': typeof AppProductsBulkAddRoute
   '/_app/baki/': typeof AppBakiIndexRoute
   '/_app/products/': typeof AppProductsIndexRoute
 }
@@ -200,6 +218,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/forgot-password'
     | '/b2b'
     | '/balances'
     | '/banking'
@@ -215,12 +234,14 @@ export interface FileRouteTypes {
     | '/history/$sessionId'
     | '/products/$id'
     | '/products/add'
+    | '/products/bulk-add'
     | '/baki/'
     | '/products/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
+    | '/forgot-password'
     | '/b2b'
     | '/balances'
     | '/banking'
@@ -236,6 +257,7 @@ export interface FileRouteTypes {
     | '/history/$sessionId'
     | '/products/$id'
     | '/products/add'
+    | '/products/bulk-add'
     | '/baki'
     | '/products'
   id:
@@ -243,6 +265,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_app'
     | '/auth'
+    | '/forgot-password'
     | '/_app/b2b'
     | '/_app/balances'
     | '/_app/banking'
@@ -258,6 +281,7 @@ export interface FileRouteTypes {
     | '/_app/history/$sessionId'
     | '/_app/products/$id'
     | '/_app/products/add'
+    | '/_app/products/bulk-add'
     | '/_app/baki/'
     | '/_app/products/'
   fileRoutesById: FileRoutesById
@@ -266,10 +290,18 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ForgotPasswordRoute: typeof ForgotPasswordRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth': {
       id: '/auth'
       path: '/auth'
@@ -382,6 +414,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBakiIndexRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/products/bulk-add': {
+      id: '/_app/products/bulk-add'
+      path: '/products/bulk-add'
+      fullPath: '/products/bulk-add'
+      preLoaderRoute: typeof AppProductsBulkAddRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/products/add': {
       id: '/_app/products/add'
       path: '/products/add'
@@ -440,6 +479,7 @@ interface AppRouteChildren {
   AppBakiCustomerIdRoute: typeof AppBakiCustomerIdRoute
   AppProductsIdRoute: typeof AppProductsIdRoute
   AppProductsAddRoute: typeof AppProductsAddRoute
+  AppProductsBulkAddRoute: typeof AppProductsBulkAddRoute
   AppBakiIndexRoute: typeof AppBakiIndexRoute
   AppProductsIndexRoute: typeof AppProductsIndexRoute
 }
@@ -459,6 +499,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppBakiCustomerIdRoute: AppBakiCustomerIdRoute,
   AppProductsIdRoute: AppProductsIdRoute,
   AppProductsAddRoute: AppProductsAddRoute,
+  AppProductsBulkAddRoute: AppProductsBulkAddRoute,
   AppBakiIndexRoute: AppBakiIndexRoute,
   AppProductsIndexRoute: AppProductsIndexRoute,
 }
@@ -469,17 +510,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
   AuthRoute: AuthRoute,
+  ForgotPasswordRoute: ForgotPasswordRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
