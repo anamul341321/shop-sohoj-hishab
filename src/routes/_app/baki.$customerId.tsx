@@ -10,11 +10,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, Plus, Trash2, Pencil, ArrowDown, ArrowUp, Phone, Camera, CheckCircle2, Loader2 } from "lucide-react";
+import { ArrowLeft, Plus, Trash2, Pencil, ArrowDown, ArrowUp, Phone, Camera, CheckCircle2, Loader2, Share2 } from "lucide-react";
 import { toast } from "sonner";
 import { PROVIDERS, providerLabel } from "@/lib/providers";
 import { TELCOS, telcoLabel } from "@/lib/telco";
 import { SignaturePad } from "@/components/SignaturePad";
+import { exportCustomerBaki } from "@/lib/export-baki";
 
 export const Route = createFileRoute("/_app/baki/$customerId")({
   component: CustomerDetail,
@@ -197,9 +198,14 @@ function CustomerDetail() {
     <div className="px-4 pt-6 pb-4 space-y-4">
       <header className="flex items-center justify-between">
         <Link to="/baki"><Button size="icon" variant="ghost"><ArrowLeft className="h-5 w-5" /></Button></Link>
-        <Button size="icon" variant="ghost" onClick={onDeleteCustomer}>
-          <Trash2 className="h-5 w-5 text-destructive" />
-        </Button>
+        <div className="flex gap-1">
+          <Button size="sm" variant="outline" onClick={() => exportCustomerBaki({ customerId }).catch((e) => toast.error(e.message))}>
+            <Share2 className="h-4 w-4 mr-1" /> শেয়ার
+          </Button>
+          <Button size="icon" variant="ghost" onClick={onDeleteCustomer}>
+            <Trash2 className="h-5 w-5 text-destructive" />
+          </Button>
+        </div>
       </header>
 
       <Card className="p-4 flex items-center gap-3 shadow-soft">
