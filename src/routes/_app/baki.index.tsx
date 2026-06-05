@@ -156,6 +156,7 @@ function BakiPage() {
             </form>
           </DialogContent>
         </Dialog>
+        </div>
       </header>
 
       <Card className="p-5 bg-gradient-primary text-primary-foreground border-0 shadow-glow">
