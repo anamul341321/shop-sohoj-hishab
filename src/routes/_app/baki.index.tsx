@@ -107,10 +107,24 @@ function BakiPage() {
           <h1 className="text-2xl font-bold">বাকির খাতা</h1>
           <p className="text-xs text-muted-foreground">গ্রাহকের বাকি ও পরিশোধ</p>
         </div>
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button size="sm" className="bg-gradient-primary"><UserPlus className="h-4 w-4 mr-1" /> নতুন</Button>
-          </DialogTrigger>
+        <div className="flex gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={async () => {
+              try {
+                await exportBakiReport();
+              } catch (e: any) {
+                toast.error(e.message ?? "এক্সপোর্ট ব্যর্থ");
+              }
+            }}
+          >
+            <FileDown className="h-4 w-4 mr-1" /> এক্সপোর্ট
+          </Button>
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+              <Button size="sm" className="bg-gradient-primary"><UserPlus className="h-4 w-4 mr-1" /> নতুন</Button>
+            </DialogTrigger>
           <DialogContent>
             <DialogHeader><DialogTitle>নতুন গ্রাহক</DialogTitle></DialogHeader>
             <form onSubmit={onAdd} className="space-y-3">
