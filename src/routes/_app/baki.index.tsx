@@ -8,8 +8,9 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, Search, UserPlus, Users, ChevronRight } from "lucide-react";
+import { Plus, Search, UserPlus, Users, ChevronRight, FileDown } from "lucide-react";
 import { toast } from "sonner";
+import { exportBakiReport } from "@/lib/export-baki";
 
 export const Route = createFileRoute("/_app/baki/")({
   component: BakiPage,
