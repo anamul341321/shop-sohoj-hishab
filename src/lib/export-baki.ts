@@ -241,26 +241,26 @@ export async function exportCustomerBaki(opts: {
   *{box-sizing:border-box}
   body{font-family:'Hind Siliguri',system-ui,sans-serif;margin:0;padding:20px;background:linear-gradient(135deg,#f5efe2,#faf6ec);color:#2b2418;min-height:100vh}
   .wrap{max-width:520px;margin:0 auto}
-  .toolbar{display:flex;gap:8px;margin-bottom:14px}
-  .toolbar button{flex:1;background:#1f2937;color:#fff;border:0;padding:11px 14px;border-radius:12px;font-weight:600;cursor:pointer;font-family:inherit;font-size:14px}
+  .toolbar{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .toolbar button{flex:1 1 30%;background:#1f2937;color:#fff;border:0;padding:11px 14px;border-radius:12px;font-weight:600;cursor:pointer;font-family:inherit;font-size:14px}
+  .toolbar button.dl{background:linear-gradient(135deg,#c9a84c,#e8c878);color:#fff}
   .toolbar button.alt{background:#fff;color:#6b5b3e;border:1px solid #d9cfbf}
-  .card{background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 20px 50px -20px rgba(120,90,40,.35),0 4px 14px -4px rgba(120,90,40,.15);position:relative}
-  .hero{padding:24px 22px 80px;background:linear-gradient(135deg,${headTint});color:#fff;position:relative;overflow:hidden}
-  .hero::before{content:"";position:absolute;inset:-40% -10% auto auto;width:260px;height:260px;background:radial-gradient(circle,rgba(255,255,255,.25),transparent 65%);border-radius:50%}
-  .hero::after{content:"";position:absolute;inset:auto auto -50% -10%;width:240px;height:240px;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 65%);border-radius:50%}
-  .brand{position:relative;display:flex;justify-content:space-between;align-items:center;font-size:12px;opacity:.95;margin-bottom:18px}
+  .card{background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 24px 60px -22px rgba(80,55,15,.45),0 4px 14px -4px rgba(120,90,40,.18);position:relative}
+  .hero{padding:22px 22px 24px;background:linear-gradient(135deg,${headTint});color:#fff;position:relative;overflow:hidden}
+  .hero::before{content:"";position:absolute;inset:-40% -10% auto auto;width:300px;height:300px;background:radial-gradient(circle,rgba(255,255,255,.28),transparent 65%);border-radius:50%}
+  .hero::after{content:"";position:absolute;inset:auto auto -55% -15%;width:280px;height:280px;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 65%);border-radius:50%}
+  .brand{position:relative;display:flex;justify-content:space-between;align-items:center;font-size:12px;margin-bottom:18px}
   .brand .biz{font-weight:700;letter-spacing:.02em}
-  .brand .tag{background:rgba(255,255,255,.22);padding:4px 10px;border-radius:999px;font-size:11px;font-weight:600;backdrop-filter:blur(4px)}
-  .who{position:relative;display:flex;align-items:center;gap:14px}
-  .avatar{width:64px;height:64px;border-radius:50%;overflow:hidden;background:rgba(255,255,255,.25);border:3px solid rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:24px;flex-shrink:0}
+  .brand .tag{background:rgba(255,255,255,.22);padding:5px 11px;border-radius:999px;font-size:11px;font-weight:600;border:1px solid rgba(255,255,255,.3)}
+  .who{position:relative;display:flex;align-items:center;gap:14px;margin-bottom:20px}
+  .avatar{width:60px;height:60px;border-radius:50%;overflow:hidden;background:rgba(255,255,255,.25);border:3px solid rgba(255,255,255,.65);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:22px;flex-shrink:0}
   .avatar img{width:100%;height:100%;object-fit:cover}
-  .who h1{margin:0;font-size:22px;font-weight:700}
-  .who p{margin:2px 0 0;font-size:13px;opacity:.92}
-  .bigamt{position:absolute;left:0;right:0;bottom:-46px;text-align:center}
-  .bigamt .chip{display:inline-block;background:#fff;color:#2b2418;padding:14px 24px;border-radius:20px;box-shadow:0 12px 30px -8px rgba(0,0,0,.18);min-width:60%}
-  .bigamt .chip small{display:block;font-size:11px;color:#8b7355;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
-  .bigamt .chip b{display:block;font-size:30px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
-  .body{padding:62px 22px 22px}
+  .who h1{margin:0;font-size:22px;font-weight:700;line-height:1.15}
+  .who p{margin:3px 0 0;font-size:13px;opacity:.95}
+  .amount{position:relative;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(6px);border-radius:18px;padding:14px 18px;text-align:center}
+  .amount small{display:block;font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;opacity:.92}
+  .amount b{display:block;font-size:38px;font-weight:700;margin-top:4px;font-variant-numeric:tabular-nums;line-height:1.1;text-shadow:0 2px 8px rgba(0,0,0,.18)}
+  .body{padding:20px 22px 22px}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
   .stat{background:#faf6ee;border-radius:14px;padding:12px 14px;border:1px solid #f1ead7}
   .stat span{display:block;font-size:11px;color:#8b7355;font-weight:600}
@@ -281,13 +281,16 @@ export async function exportCustomerBaki(opts: {
     .toolbar{display:none}
     .card{box-shadow:none;border:1px solid #ece5d5;border-radius:0}
   }
-</style></head>
+</style>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+</head>
 <body><div class="wrap">
   <div class="toolbar">
     <button onclick="window.print()">🖨️ প্রিন্ট / PDF</button>
+    <button class="dl" id="dl">⬇️ ছবি ডাউনলোড</button>
     <button class="alt" onclick="window.close()">বন্ধ</button>
   </div>
-  <article class="card">
+  <article class="card" id="card">
     <div class="hero">
       <div class="brand"><span class="biz">📒 ${biz}</span><span class="tag">${esc(status.label)}</span></div>
       <div class="who">
@@ -297,7 +300,7 @@ export async function exportCustomerBaki(opts: {
           ${c.phone ? `<p>📞 ${esc(c.phone)}</p>` : ""}
         </div>
       </div>
-      <div class="bigamt"><div class="chip"><small>${esc(status.label)}</small><b>৳ ${fmt(Math.abs(bal))}</b></div></div>
+      <div class="amount"><small>${esc(status.label)}</small><b>৳ ${fmt(Math.abs(bal))}</b></div>
     </div>
     <div class="body">
       <div class="grid">
@@ -309,7 +312,29 @@ export async function exportCustomerBaki(opts: {
       <div class="footer">তৈরি হয়েছে <b>${esc(today)}</b><br/>${biz}</div>
     </div>
   </article>
-</div></body></html>`;
+</div>
+<script>
+  document.getElementById('dl').addEventListener('click', async function(){
+    var btn = this; var orig = btn.textContent; btn.textContent = '⏳ প্রস্তুত হচ্ছে...';
+    try {
+      var node = document.getElementById('card');
+      var canvas = await html2canvas(node, { backgroundColor: '#ffffff', scale: 2, useCORS: true, logging: false });
+      var blob = await new Promise(function(res){ canvas.toBlob(res, 'image/png'); });
+      var name = ${JSON.stringify("baki-" + (c.name || "customer"))} + '.png';
+      if (navigator.canShare && blob) {
+        var file = new File([blob], name, { type: 'image/png' });
+        if (navigator.canShare({ files: [file] })) {
+          try { await navigator.share({ files: [file], title: 'বাকির হিসাব' }); btn.textContent = orig; return; } catch(e){}
+        }
+      }
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    } catch(e){ alert('ডাউনলোড ব্যর্থ: ' + e.message); }
+    btn.textContent = orig;
+  });
+</script>
+</body></html>`;
 
   const w = window.open("", "_blank");
   if (!w) throw new Error("পপ-আপ অনুমতি দিন");
