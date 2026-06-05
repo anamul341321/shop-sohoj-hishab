@@ -178,3 +178,142 @@ export async function exportBakiReport(opts: { businessName?: string | null } = 
   w.document.write(html);
   w.document.close();
 }
+
+// ---------------- Single-customer premium share card ----------------
+
+export async function exportCustomerBaki(opts: {
+  customerId: string;
+  businessName?: string | null;
+  mode?: "print" | "share"; // share => try Web Share, else download
+}) {
+  const { customerId } = opts;
+  const { data: c, error: e1 } = await supabase.from("customers").select("*").eq("id", customerId).single();
+  if (e1) throw e1;
+  const { data: rows, error: e2 } = await supabase
+    .from("customer_ledger")
+    .select("*")
+    .eq("customer_id", customerId)
+    .order("created_at", { ascending: false });
+  if (e2) throw e2;
+
+  const credit = (rows ?? []).filter((r) => r.kind === "credit").reduce((s, r) => s + Number(r.amount), 0);
+  const paid = (rows ?? []).filter((r) => r.kind === "payment").reduce((s, r) => s + Number(r.amount), 0);
+  const bal = credit - paid;
+  const isPaid = bal <= 0 && credit > 0;
+  const status = isPaid
+    ? { label: "পরিশোধিত", cls: "paid" }
+    : bal > 0
+    ? { label: "এখন বাকি", cls: "due" }
+    : bal < 0
+    ? { label: "অগ্রিম জমা", cls: "adv" }
+    : { label: "কোনো লেনদেন নেই", cls: "none" };
+
+  const avatar = c.photo_url
+    ? `<img src="${esc(c.photo_url)}" alt="${esc(c.name)}" crossorigin="anonymous" />`
+    : `<div class="initial">${esc((c.name?.[0] ?? "?").toUpperCase())}</div>`;
+
+  const rowsHtml = (rows ?? []).length
+    ? (rows ?? [])
+        .map((r) => {
+          const isCredit = r.kind === "credit";
+          return `<tr>
+            <td><div class="dot ${isCredit ? "neg" : "pos"}">${isCredit ? "↑" : "↓"}</div></td>
+            <td>
+              <div class="t">${esc(r.item_name || (isCredit ? "বাকি" : "পরিশোধ"))}</div>
+              <div class="m">${esc(providerLabel(r.payment_method))}${r.telco ? " • " + esc(telcoLabel(r.telco)) : ""} • ${esc(dateStr(r.created_at))}</div>
+            </td>
+            <td class="num ${isCredit ? "neg" : "pos"}">${isCredit ? "+" : "−"}৳${fmt(Number(r.amount))}</td>
+          </tr>`;
+        })
+        .join("")
+    : `<tr><td colspan="3" class="muted center" style="padding:20px">কোনো লেনদেন নেই</td></tr>`;
+
+  const biz = esc(opts.businessName || "আমার দোকান");
+  const today = new Date().toLocaleDateString("bn-BD", { dateStyle: "full" });
+  const headTint = status.cls === "paid" ? "#15803d,#22c55e" : status.cls === "adv" ? "#1d4ed8,#3b82f6" : "#b45309,#d97706";
+
+  const html = `<!doctype html>
+<html lang="bn"><head><meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>${esc(c.name)} — বাকির হিসাব</title>
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  *{box-sizing:border-box}
+  body{font-family:'Hind Siliguri',system-ui,sans-serif;margin:0;padding:20px;background:linear-gradient(135deg,#f5efe2,#faf6ec);color:#2b2418;min-height:100vh}
+  .wrap{max-width:520px;margin:0 auto}
+  .toolbar{display:flex;gap:8px;margin-bottom:14px}
+  .toolbar button{flex:1;background:#1f2937;color:#fff;border:0;padding:11px 14px;border-radius:12px;font-weight:600;cursor:pointer;font-family:inherit;font-size:14px}
+  .toolbar button.alt{background:#fff;color:#6b5b3e;border:1px solid #d9cfbf}
+  .card{background:#fff;border-radius:24px;overflow:hidden;box-shadow:0 20px 50px -20px rgba(120,90,40,.35),0 4px 14px -4px rgba(120,90,40,.15);position:relative}
+  .hero{padding:24px 22px 80px;background:linear-gradient(135deg,${headTint});color:#fff;position:relative;overflow:hidden}
+  .hero::before{content:"";position:absolute;inset:-40% -10% auto auto;width:260px;height:260px;background:radial-gradient(circle,rgba(255,255,255,.25),transparent 65%);border-radius:50%}
+  .hero::after{content:"";position:absolute;inset:auto auto -50% -10%;width:240px;height:240px;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 65%);border-radius:50%}
+  .brand{position:relative;display:flex;justify-content:space-between;align-items:center;font-size:12px;opacity:.95;margin-bottom:18px}
+  .brand .biz{font-weight:700;letter-spacing:.02em}
+  .brand .tag{background:rgba(255,255,255,.22);padding:4px 10px;border-radius:999px;font-size:11px;font-weight:600;backdrop-filter:blur(4px)}
+  .who{position:relative;display:flex;align-items:center;gap:14px}
+  .avatar{width:64px;height:64px;border-radius:50%;overflow:hidden;background:rgba(255,255,255,.25);border:3px solid rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:24px;flex-shrink:0}
+  .avatar img{width:100%;height:100%;object-fit:cover}
+  .who h1{margin:0;font-size:22px;font-weight:700}
+  .who p{margin:2px 0 0;font-size:13px;opacity:.92}
+  .bigamt{position:absolute;left:0;right:0;bottom:-46px;text-align:center}
+  .bigamt .chip{display:inline-block;background:#fff;color:#2b2418;padding:14px 24px;border-radius:20px;box-shadow:0 12px 30px -8px rgba(0,0,0,.18);min-width:60%}
+  .bigamt .chip small{display:block;font-size:11px;color:#8b7355;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+  .bigamt .chip b{display:block;font-size:30px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+  .body{padding:62px 22px 22px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:18px}
+  .stat{background:#faf6ee;border-radius:14px;padding:12px 14px;border:1px solid #f1ead7}
+  .stat span{display:block;font-size:11px;color:#8b7355;font-weight:600}
+  .stat b{display:block;font-size:18px;margin-top:2px;font-variant-numeric:tabular-nums}
+  .pos{color:#15803d}.neg{color:#b91c1c}
+  .section-t{font-size:12px;color:#8b7355;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px}
+  table{width:100%;border-collapse:collapse}
+  td{padding:10px 6px;border-bottom:1px solid #f3ecd9;vertical-align:middle}
+  .dot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;color:#fff}
+  .dot.neg{background:#dc2626}.dot.pos{background:#16a34a}
+  .t{font-size:13px;font-weight:600}.m{font-size:10.5px;color:#8b7355;margin-top:2px}
+  .num{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;font-size:14px}
+  .footer{margin-top:18px;padding-top:14px;border-top:1px dashed #d9cfbf;text-align:center;font-size:11px;color:#8b7355}
+  .footer b{color:#2b2418}
+  .muted{color:#8b7355}.center{text-align:center}
+  @media print{
+    body{background:#fff;padding:0}
+    .toolbar{display:none}
+    .card{box-shadow:none;border:1px solid #ece5d5;border-radius:0}
+  }
+</style></head>
+<body><div class="wrap">
+  <div class="toolbar">
+    <button onclick="window.print()">🖨️ প্রিন্ট / PDF</button>
+    <button class="alt" onclick="window.close()">বন্ধ</button>
+  </div>
+  <article class="card">
+    <div class="hero">
+      <div class="brand"><span class="biz">📒 ${biz}</span><span class="tag">${esc(status.label)}</span></div>
+      <div class="who">
+        <div class="avatar">${avatar}</div>
+        <div>
+          <h1>${esc(c.name)}</h1>
+          ${c.phone ? `<p>📞 ${esc(c.phone)}</p>` : ""}
+        </div>
+      </div>
+      <div class="bigamt"><div class="chip"><small>${esc(status.label)}</small><b>৳ ${fmt(Math.abs(bal))}</b></div></div>
+    </div>
+    <div class="body">
+      <div class="grid">
+        <div class="stat"><span>মোট বাকি</span><b class="neg">৳ ${fmt(credit)}</b></div>
+        <div class="stat"><span>মোট পরিশোধ</span><b class="pos">৳ ${fmt(paid)}</b></div>
+      </div>
+      <p class="section-t">লেনদেন (${(rows ?? []).length})</p>
+      <table><tbody>${rowsHtml}</tbody></table>
+      <div class="footer">তৈরি হয়েছে <b>${esc(today)}</b><br/>${biz}</div>
+    </div>
+  </article>
+</div></body></html>`;
+
+  const w = window.open("", "_blank");
+  if (!w) throw new Error("পপ-আপ অনুমতি দিন");
+  w.document.open();
+  w.document.write(html);
+  w.document.close();
+}
