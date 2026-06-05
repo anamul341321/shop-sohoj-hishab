@@ -8,8 +8,9 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, Search, UserPlus, Users, ChevronRight } from "lucide-react";
+import { Plus, Search, UserPlus, Users, ChevronRight, FileDown } from "lucide-react";
 import { toast } from "sonner";
+import { exportBakiReport } from "@/lib/export-baki";
 
 export const Route = createFileRoute("/_app/baki/")({
   component: BakiPage,
@@ -106,10 +107,24 @@ function BakiPage() {
           <h1 className="text-2xl font-bold">বাকির খাতা</h1>
           <p className="text-xs text-muted-foreground">গ্রাহকের বাকি ও পরিশোধ</p>
         </div>
-        <Dialog open={open} onOpenChange={setOpen}>
-          <DialogTrigger asChild>
-            <Button size="sm" className="bg-gradient-primary"><UserPlus className="h-4 w-4 mr-1" /> নতুন</Button>
-          </DialogTrigger>
+        <div className="flex gap-2">
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={async () => {
+              try {
+                await exportBakiReport();
+              } catch (e: any) {
+                toast.error(e.message ?? "এক্সপোর্ট ব্যর্থ");
+              }
+            }}
+          >
+            <FileDown className="h-4 w-4 mr-1" /> এক্সপোর্ট
+          </Button>
+          <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+              <Button size="sm" className="bg-gradient-primary"><UserPlus className="h-4 w-4 mr-1" /> নতুন</Button>
+            </DialogTrigger>
           <DialogContent>
             <DialogHeader><DialogTitle>নতুন গ্রাহক</DialogTitle></DialogHeader>
             <form onSubmit={onAdd} className="space-y-3">
@@ -141,6 +156,7 @@ function BakiPage() {
             </form>
           </DialogContent>
         </Dialog>
+        </div>
       </header>
 
       <Card className="p-5 bg-gradient-primary text-primary-foreground border-0 shadow-glow">
