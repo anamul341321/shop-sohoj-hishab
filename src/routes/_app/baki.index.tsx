@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Plus, Search, UserPlus, Users, ChevronRight, FileDown } from "lucide-react";
+import { Search, UserPlus, Users, ChevronRight, FileDown, CheckCircle2, AlertCircle, Phone } from "lucide-react";
 import { toast } from "sonner";
 import { exportBakiReport } from "@/lib/export-baki";
 
@@ -29,6 +29,7 @@ function BakiPage() {
   const [phone, setPhone] = useState("");
   const [initAmount, setInitAmount] = useState("");
   const [initNote, setInitNote] = useState("");
+  const [view, setView] = useState<"due" | "paid">("due");
 
   const { data: customers = [] } = useQuery({
     queryKey: ["customers", user?.id],
@@ -44,30 +45,52 @@ function BakiPage() {
     queryKey: ["customer-ledger-all", user?.id],
     enabled: !!user,
     queryFn: async () => {
-      const { data, error } = await supabase.from("customer_ledger").select("customer_id, kind, amount");
+      const { data, error } = await supabase.from("customer_ledger").select("customer_id, kind, amount, created_at");
       if (error) throw error;
       return data;
     },
   });
 
-  const balances = useMemo(() => {
-    const m = new Map<string, number>();
+  const customerStats = useMemo(() => {
+    const m = new Map<string, { balance: number; credit: number; paid: number; count: number; lastAt: string | null }>();
     for (const r of ledger as any[]) {
       const sign = r.kind === "credit" ? 1 : -1;
-      m.set(r.customer_id, (m.get(r.customer_id) ?? 0) + sign * Number(r.amount));
+      const prev = m.get(r.customer_id) ?? { balance: 0, credit: 0, paid: 0, count: 0, lastAt: null };
+      const amount = Number(r.amount);
+      const lastAt = !prev.lastAt || new Date(r.created_at).getTime() > new Date(prev.lastAt).getTime() ? r.created_at : prev.lastAt;
+      m.set(r.customer_id, {
+        balance: prev.balance + sign * amount,
+        credit: prev.credit + (r.kind === "credit" ? amount : 0),
+        paid: prev.paid + (r.kind === "payment" ? amount : 0),
+        count: prev.count + 1,
+        lastAt,
+      });
     }
     return m;
   }, [ledger]);
 
-  const totalBaki = useMemo(() => Array.from(balances.values()).reduce((s, v) => s + Math.max(0, v), 0), [balances]);
+  const totalBaki = useMemo(() => Array.from(customerStats.values()).reduce((s, v) => s + Math.max(0, v.balance), 0), [customerStats]);
 
-  const filtered = useMemo(() => {
+  const searched = useMemo(() => {
     const needle = q.trim().toLowerCase();
     if (!needle) return customers;
     return customers.filter((c: any) =>
       c.name?.toLowerCase().includes(needle) || c.phone?.toLowerCase().includes(needle)
     );
   }, [customers, q]);
+
+  const grouped = useMemo(() => {
+    const withStats = searched.map((c: any) => {
+      const stat = customerStats.get(c.id) ?? { balance: 0, credit: 0, paid: 0, count: 0, lastAt: null };
+      return { ...c, stat, isSettled: stat.credit > 0 && stat.balance <= 0 };
+    });
+    return {
+      due: withStats.filter((c: any) => !c.isSettled),
+      paid: withStats.filter((c: any) => c.isSettled),
+    };
+  }, [customerStats, searched]);
+
+  const visibleCustomers = view === "due" ? grouped.due : grouped.paid;
 
   const onAdd = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -159,11 +182,41 @@ function BakiPage() {
         </div>
       </header>
 
-      <Card className="p-5 bg-gradient-primary text-primary-foreground border-0 shadow-glow">
-        <p className="text-xs opacity-90">মোট বাকি (পাওনা)</p>
-        <p className="text-3xl font-bold mt-1">৳ {fmt(totalBaki)}</p>
-        <p className="text-xs opacity-80 mt-1">{customers.length} জন গ্রাহক</p>
+      <Card className="overflow-hidden border-0 bg-gradient-primary text-primary-foreground shadow-glow">
+        <div className="p-5">
+          <p className="text-xs opacity-90">মোট বাকি (পাওনা)</p>
+          <p className="mt-1 text-3xl font-bold">৳ {fmt(totalBaki)}</p>
+          <div className="mt-4 grid grid-cols-2 gap-2 text-xs">
+            <div className="rounded-lg bg-card/20 p-2">
+              <p className="opacity-80">বাকি আছে</p>
+              <p className="text-lg font-bold">{grouped.due.length} জন</p>
+            </div>
+            <div className="rounded-lg bg-card/20 p-2">
+              <p className="opacity-80">পরিশোধিত</p>
+              <p className="text-lg font-bold">{grouped.paid.length} জন</p>
+            </div>
+          </div>
+        </div>
       </Card>
+
+      <div className="grid grid-cols-2 gap-2 rounded-xl bg-secondary p-1">
+        <Button
+          type="button"
+          variant={view === "due" ? "default" : "ghost"}
+          onClick={() => setView("due")}
+          className={view === "due" ? "bg-gradient-primary shadow-soft" : "text-muted-foreground"}
+        >
+          <AlertCircle className="mr-1 h-4 w-4" /> বাকি আছে
+        </Button>
+        <Button
+          type="button"
+          variant={view === "paid" ? "default" : "ghost"}
+          onClick={() => setView("paid")}
+          className={view === "paid" ? "bg-gradient-success shadow-soft" : "text-muted-foreground"}
+        >
+          <CheckCircle2 className="mr-1 h-4 w-4" /> পরিশোধিত
+        </Button>
+      </div>
 
       <div className="relative">
         <Search className="h-4 w-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
@@ -175,15 +228,16 @@ function BakiPage() {
         />
       </div>
 
-      {filtered.length === 0 ? (
+      {visibleCustomers.length === 0 ? (
         <Card className="p-8 text-center">
           <Users className="h-12 w-12 mx-auto text-muted-foreground mb-3" />
-          <p className="text-sm text-muted-foreground">কোনো গ্রাহক নেই</p>
+          <p className="text-sm text-muted-foreground">{view === "paid" ? "পরিশোধিত গ্রাহক নেই" : "বাকি থাকা গ্রাহক নেই"}</p>
         </Card>
       ) : (
-        <div className="space-y-2">
-          {filtered.map((c: any) => {
-            const bal = balances.get(c.id) ?? 0;
+        <div className="space-y-3">
+          {visibleCustomers.map((c: any) => {
+            const bal = c.stat.balance;
+            const lastAt = c.stat.lastAt ? new Date(c.stat.lastAt).toLocaleDateString("bn-BD", { day: "numeric", month: "short" }) : "নতুন";
             return (
               <Link
                 key={c.id}
@@ -191,29 +245,44 @@ function BakiPage() {
                 params={{ customerId: c.id }}
                 className="block"
               >
-                <Card className="p-3 flex items-center gap-3 shadow-soft active:scale-[0.99] transition">
-                  <div className="h-11 w-11 rounded-full overflow-hidden bg-gradient-primary text-primary-foreground flex items-center justify-center font-bold shrink-0">
+                <Card className="overflow-hidden border-border/70 bg-gradient-card shadow-card active:scale-[0.99] transition">
+                  <div className="flex items-center gap-3 p-3">
+                  <div className="relative h-14 w-14 rounded-full overflow-hidden bg-gradient-primary text-primary-foreground flex items-center justify-center text-lg font-bold shrink-0 ring-2 ring-primary/25">
                     {c.photo_url ? (
                       <img src={c.photo_url} alt={c.name} className="h-full w-full object-cover" />
                     ) : (
                       c.name?.[0]?.toUpperCase() ?? "?"
                     )}
+                    {c.isSettled && (
+                      <span className="absolute bottom-0 right-0 rounded-full bg-success p-0.5 text-success-foreground">
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                      </span>
+                    )}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-sm truncate">{c.name}</p>
-                    {c.phone && <p className="text-[11px] text-muted-foreground">{c.phone}</p>}
+                    <div className="flex items-center gap-2">
+                      <p className="font-bold text-sm truncate">{c.name}</p>
+                      {c.isSettled && <span className="shrink-0 rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-semibold text-success">Paid</span>}
+                    </div>
+                    <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
+                      {c.phone && <span className="inline-flex items-center gap-1"><Phone className="h-3 w-3" /> {c.phone}</span>}
+                      <span>{c.stat.count} হিসাব</span>
+                      <span>{lastAt}</span>
+                    </div>
                   </div>
                   <div className="text-right">
                     {bal > 0 ? (
-                      <p className="font-bold text-destructive">৳ {fmt(bal)}</p>
+                      <p className="text-lg font-bold text-destructive">৳ {fmt(bal)}</p>
                     ) : bal < 0 ? (
-                      <p className="font-bold text-success">+৳ {fmt(-bal)}</p>
+                      <p className="text-lg font-bold text-success">+৳ {fmt(-bal)}</p>
                     ) : (
                       <span className="text-[10px] font-semibold bg-success/15 text-success px-2 py-0.5 rounded-full">পরিশোধিত</span>
                     )}
-                    <p className="text-[10px] text-muted-foreground mt-0.5">বাকি</p>
+                    <p className="text-[10px] text-muted-foreground mt-0.5">{bal > 0 ? "বাকি" : bal < 0 ? "অগ্রিম" : "শেষ"}</p>
                   </div>
                   <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                  </div>
+                  <div className={`h-1 ${c.isSettled ? "bg-success" : "bg-destructive"}`} />
                 </Card>
               </Link>
             );
