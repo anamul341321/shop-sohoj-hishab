@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ArrowLeft, Plus, Trash2, Pencil, ArrowDown, ArrowUp, Phone, Camera, CheckCircle2, Loader2, Share2 } from "lucide-react";
+import { ArrowLeft, Plus, Trash2, Pencil, ArrowDown, ArrowUp, Phone, Camera, CheckCircle2, Loader2, Share2, ImageUp, ZoomIn } from "lucide-react";
 import { toast } from "sonner";
 import { PROVIDERS, providerLabel } from "@/lib/providers";
 import { TELCOS, telcoLabel } from "@/lib/telco";
@@ -18,6 +18,16 @@ import { SignaturePad } from "@/components/SignaturePad";
 import { exportCustomerBaki } from "@/lib/export-baki";
 
 export const Route = createFileRoute("/_app/baki/$customerId")({
+  head: () => ({
+    meta: [
+      { title: "গ্রাহকের বাকি খাতা — সহজ হিসাব" },
+      { name: "description", content: "গ্রাহকের বাকি, পরিশোধ, ছবি, স্বাক্ষর ও সম্পূর্ণ হিসাব দেখুন।" },
+      { property: "og:title", content: "গ্রাহকের বাকি খাতা — সহজ হিসাব" },
+      { property: "og:description", content: "গ্রাহকের বাকি, পরিশোধ, ছবি, স্বাক্ষর ও সম্পূর্ণ হিসাব দেখুন।" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: CustomerDetail,
 });
 
@@ -48,8 +58,10 @@ function CustomerDetail() {
   const [editing, setEditing] = useState<Entry | null>(null);
   const [form, setForm] = useState<Entry>(empty);
   const [sigData, setSigData] = useState<string | null>(null);
+  const [photoZoomOpen, setPhotoZoomOpen] = useState(false);
   const [busy, setBusy] = useState(false);
-  const photoInputRef = useRef<HTMLInputElement>(null);
+  const galleryPhotoInputRef = useRef<HTMLInputElement>(null);
+  const cameraPhotoInputRef = useRef<HTMLInputElement>(null);
 
   const { data: customer } = useQuery({
     queryKey: ["customer", customerId],
@@ -111,8 +123,9 @@ function CustomerDetail() {
   };
 
   const uploadSignature = async (dataUrl: string) => {
+    if (!user) throw new Error("আগে লগইন করুন");
     const blob = await (await fetch(dataUrl)).blob();
-    const path = `${user!.id}/sig_${crypto.randomUUID()}.png`;
+    const path = `${user.id}/sig_${crypto.randomUUID()}.png`;
     const { error } = await supabase.storage.from("customer-files").upload(path, blob, { contentType: "image/png" });
     if (error) throw error;
     const { data: signed } = await supabase.storage.from("customer-files").createSignedUrl(path, 60 * 60 * 24 * 365);
@@ -183,13 +196,16 @@ function CustomerDetail() {
       const { error } = await supabase.storage.from("customer-files").upload(path, f, { upsert: true });
       if (error) throw error;
       const { data: signed } = await supabase.storage.from("customer-files").createSignedUrl(path, 60 * 60 * 24 * 365);
-      await supabase.from("customers").update({ photo_url: signed?.signedUrl, photo_path: path }).eq("id", customerId);
+      const { error: updateError } = await supabase.from("customers").update({ photo_url: signed?.signedUrl, photo_path: path }).eq("id", customerId);
+      if (updateError) throw updateError;
       toast.success("ছবি সংরক্ষিত");
+      setPhotoZoomOpen(false);
       qc.invalidateQueries({ queryKey: ["customer", customerId] });
       qc.invalidateQueries({ queryKey: ["customers"] });
     } catch (err: any) {
       toast.error(err.message);
     } finally {
+      e.target.value = "";
       setBusy(false);
     }
   };
@@ -208,25 +224,29 @@ function CustomerDetail() {
         </div>
       </header>
 
-      <Card className="p-4 flex items-center gap-3 shadow-soft">
-        <button
+      <Card className="overflow-hidden border-0 bg-gradient-card shadow-card">
+        <div className="flex items-center gap-4 p-4">
+        <Button
           type="button"
-          onClick={() => photoInputRef.current?.click()}
-          className="relative h-16 w-16 rounded-full overflow-hidden bg-gradient-primary text-primary-foreground flex items-center justify-center text-xl font-bold shrink-0"
+          variant="ghost"
+          onClick={() => customer?.photo_url ? setPhotoZoomOpen(true) : galleryPhotoInputRef.current?.click()}
+          className="relative h-20 w-20 shrink-0 overflow-hidden rounded-full bg-gradient-primary p-0 text-2xl font-bold text-primary-foreground ring-4 ring-primary/20"
         >
           {customer?.photo_url ? (
             <img src={customer.photo_url} alt={customer.name} className="h-full w-full object-cover" />
           ) : (
             customer?.name?.[0]?.toUpperCase() ?? "?"
           )}
-          <span className="absolute bottom-0 inset-x-0 bg-black/40 text-white text-[9px] py-0.5 flex items-center justify-center gap-0.5">
-            <Camera className="h-2.5 w-2.5" /> ছবি
+          <span className="absolute inset-x-0 bottom-0 flex items-center justify-center gap-0.5 bg-foreground/55 py-1 text-[9px] text-background">
+            {customer?.photo_url ? <ZoomIn className="h-2.5 w-2.5" /> : <ImageUp className="h-2.5 w-2.5" />}
+            {customer?.photo_url ? "জুম" : "ছবি"}
           </span>
-        </button>
-        <input ref={photoInputRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onPhoto} />
+        </Button>
+        <input ref={galleryPhotoInputRef} type="file" accept="image/*" className="hidden" onChange={onPhoto} />
+        <input ref={cameraPhotoInputRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onPhoto} />
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <p className="font-bold truncate">{customer?.name}</p>
+            <p className="truncate text-lg font-bold">{customer?.name}</p>
             {isPaid && (
               <span className="inline-flex items-center gap-1 text-[10px] font-semibold bg-success/15 text-success px-2 py-0.5 rounded-full">
                 <CheckCircle2 className="h-3 w-3" /> পরিশোধিত
@@ -238,12 +258,26 @@ function CustomerDetail() {
               <Phone className="h-3 w-3" /> {customer.phone}
             </a>
           )}
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            <Button type="button" size="sm" variant="outline" onClick={() => galleryPhotoInputRef.current?.click()} disabled={busy}>
+              <ImageUp className="mr-1 h-4 w-4" /> গ্যালারি
+            </Button>
+            <Button type="button" size="sm" variant="outline" onClick={() => cameraPhotoInputRef.current?.click()} disabled={busy}>
+              <Camera className="mr-1 h-4 w-4" /> ক্যামেরা
+            </Button>
+          </div>
+        </div>
         </div>
       </Card>
 
       <Card className={`p-5 border-0 shadow-glow text-primary-foreground ${isPaid ? "bg-gradient-success" : "bg-gradient-primary"}`}>
-        <p className="text-xs opacity-90">{balance > 0 ? "এখন বাকি" : balance < 0 ? "অগ্রিম জমা" : "পরিশোধিত"}</p>
-        <p className="text-3xl font-bold mt-1">৳ {fmt(Math.abs(balance))}</p>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="text-xs opacity-90">{balance > 0 ? "এখন বাকি" : balance < 0 ? "অগ্রিম জমা" : "পরিশোধিত"}</p>
+            <p className="mt-1 text-3xl font-bold">৳ {fmt(Math.abs(balance))}</p>
+          </div>
+          {isPaid && <span className="inline-flex items-center gap-1 rounded-full bg-card/25 px-3 py-1 text-xs font-semibold"><CheckCircle2 className="h-4 w-4" /> Paid</span>}
+        </div>
         <div className="flex justify-between text-xs opacity-90 mt-3">
           <span>মোট বাকি: ৳ {fmt(totalCredit)}</span>
           <span>পরিশোধ: ৳ {fmt(totalPaid)}</span>
@@ -309,6 +343,27 @@ function CustomerDetail() {
           </div>
         )}
       </div>
+
+      <Dialog open={photoZoomOpen} onOpenChange={setPhotoZoomOpen}>
+        <DialogContent className="max-w-md border-0 bg-card p-3">
+          <DialogHeader>
+            <DialogTitle>প্রোফাইল ছবি</DialogTitle>
+          </DialogHeader>
+          {customer?.photo_url && (
+            <div className="overflow-hidden rounded-xl bg-secondary">
+              <img src={customer.photo_url} alt={customer.name} className="max-h-[65vh] w-full object-contain" />
+            </div>
+          )}
+          <div className="grid grid-cols-2 gap-2">
+            <Button type="button" variant="outline" onClick={() => galleryPhotoInputRef.current?.click()} disabled={busy}>
+              <ImageUp className="mr-1 h-4 w-4" /> ছবি বদল
+            </Button>
+            <Button type="button" variant="outline" onClick={() => cameraPhotoInputRef.current?.click()} disabled={busy}>
+              <Camera className="mr-1 h-4 w-4" /> ক্যামেরা
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[90vh] overflow-y-auto">
