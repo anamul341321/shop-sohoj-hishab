@@ -13,6 +13,16 @@ import { toast } from "sonner";
 import { exportBakiReport } from "@/lib/export-baki";
 
 export const Route = createFileRoute("/_app/baki/")({
+  head: () => ({
+    meta: [
+      { title: "বাকির খাতা — সহজ হিসাব" },
+      { name: "description", content: "গ্রাহকের বাকি, পরিশোধিত হিসাব, নাম-নম্বর সার্চ ও এক্সপোর্ট এক জায়গায়।" },
+      { property: "og:title", content: "বাকির খাতা — সহজ হিসাব" },
+      { property: "og:description", content: "গ্রাহকের বাকি, পরিশোধিত হিসাব, নাম-নম্বর সার্চ ও এক্সপোর্ট এক জায়গায়।" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: BakiPage,
 });
 
@@ -262,7 +272,7 @@ function BakiPage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
                       <p className="font-bold text-sm truncate">{c.name}</p>
-                      {c.isSettled && <span className="shrink-0 rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-semibold text-success">Paid</span>}
+                      {c.isSettled && <span className="shrink-0 rounded-full bg-success/15 px-2 py-0.5 text-[10px] font-semibold text-success">পরিশোধিত</span>}
                     </div>
                     <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-muted-foreground">
                       {c.phone && <span className="inline-flex items-center gap-1"><Phone className="h-3 w-3" /> {c.phone}</span>}
