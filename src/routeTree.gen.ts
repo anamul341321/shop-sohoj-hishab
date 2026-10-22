@@ -9,32 +9,36 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
-import { Route as AuthRouteImport } from './routes/auth'
-import { Route as AppRouteImport } from './routes/_app'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as AppStockBuyRouteImport } from './routes/_app/stock-buy'
-import { Route as AppSessionRouteImport } from './routes/_app/session'
-import { Route as AppScanRouteImport } from './routes/_app/scan'
-import { Route as AppQuickRouteImport } from './routes/_app/quick'
-import { Route as AppPurchasesRouteImport } from './routes/_app/purchases'
-import { Route as AppHistoryRouteImport } from './routes/_app/history'
-import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
-import { Route as AppCashRouteImport } from './routes/_app/cash'
-import { Route as AppBankingRouteImport } from './routes/_app/banking'
-import { Route as AppBalancesRouteImport } from './routes/_app/balances'
+import { Route as AppRouteImport } from './routes/_app'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as AppB2bRouteImport } from './routes/_app/b2b'
-import { Route as AppProductsIndexRouteImport } from './routes/_app/products.index'
+import { Route as AppBalancesRouteImport } from './routes/_app/balances'
+import { Route as AppBankingRouteImport } from './routes/_app/banking'
+import { Route as AppCashRouteImport } from './routes/_app/cash'
+import { Route as AppDashboardRouteImport } from './routes/_app/dashboard'
+import { Route as AppHistoryRouteImport } from './routes/_app/history'
+import { Route as AppPurchasesRouteImport } from './routes/_app/purchases'
+import { Route as AppQuickRouteImport } from './routes/_app/quick'
+import { Route as AppScanRouteImport } from './routes/_app/scan'
+import { Route as AppSessionRouteImport } from './routes/_app/session'
+import { Route as AppStockBuyRouteImport } from './routes/_app/stock-buy'
 import { Route as AppBakiIndexRouteImport } from './routes/_app/baki.index'
-import { Route as AppProductsBulkAddRouteImport } from './routes/_app/products.bulk-add'
-import { Route as AppProductsAddRouteImport } from './routes/_app/products.add'
-import { Route as AppProductsIdRouteImport } from './routes/_app/products.$id'
-import { Route as AppHistorySessionIdRouteImport } from './routes/_app/history.$sessionId'
 import { Route as AppBakiCustomerIdRouteImport } from './routes/_app/baki.$customerId'
+import { Route as AppHistorySessionIdRouteImport } from './routes/_app/history.$sessionId'
+import { Route as AppProductsIndexRouteImport } from './routes/_app/products.index'
+import { Route as AppProductsIdRouteImport } from './routes/_app/products.$id'
+import { Route as AppProductsAddRouteImport } from './routes/_app/products.add'
+import { Route as AppProductsBulkAddRouteImport } from './routes/_app/products.bulk-add'
 
-const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
-  id: '/forgot-password',
-  path: '/forgot-password',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppRoute = AppRouteImport.update({
+  id: '/_app',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRoute = AuthRouteImport.update({
@@ -42,58 +46,14 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AppRoute = AppRouteImport.update({
-  id: '/_app',
+const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
+  id: '/forgot-password',
+  path: '/forgot-password',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AppStockBuyRoute = AppStockBuyRouteImport.update({
-  id: '/stock-buy',
-  path: '/stock-buy',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppSessionRoute = AppSessionRouteImport.update({
-  id: '/session',
-  path: '/session',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppScanRoute = AppScanRouteImport.update({
-  id: '/scan',
-  path: '/scan',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppQuickRoute = AppQuickRouteImport.update({
-  id: '/quick',
-  path: '/quick',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppPurchasesRoute = AppPurchasesRouteImport.update({
-  id: '/purchases',
-  path: '/purchases',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppHistoryRoute = AppHistoryRouteImport.update({
-  id: '/history',
-  path: '/history',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppDashboardRoute = AppDashboardRouteImport.update({
-  id: '/dashboard',
-  path: '/dashboard',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppCashRoute = AppCashRouteImport.update({
-  id: '/cash',
-  path: '/cash',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppBankingRoute = AppBankingRouteImport.update({
-  id: '/banking',
-  path: '/banking',
+const AppB2bRoute = AppB2bRouteImport.update({
+  id: '/b2b',
+  path: '/b2b',
   getParentRoute: () => AppRoute,
 } as any)
 const AppBalancesRoute = AppBalancesRouteImport.update({
@@ -101,14 +61,49 @@ const AppBalancesRoute = AppBalancesRouteImport.update({
   path: '/balances',
   getParentRoute: () => AppRoute,
 } as any)
-const AppB2bRoute = AppB2bRouteImport.update({
-  id: '/b2b',
-  path: '/b2b',
+const AppBankingRoute = AppBankingRouteImport.update({
+  id: '/banking',
+  path: '/banking',
   getParentRoute: () => AppRoute,
 } as any)
-const AppProductsIndexRoute = AppProductsIndexRouteImport.update({
-  id: '/products/',
-  path: '/products/',
+const AppCashRoute = AppCashRouteImport.update({
+  id: '/cash',
+  path: '/cash',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDashboardRoute = AppDashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppHistoryRoute = AppHistoryRouteImport.update({
+  id: '/history',
+  path: '/history',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppPurchasesRoute = AppPurchasesRouteImport.update({
+  id: '/purchases',
+  path: '/purchases',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppQuickRoute = AppQuickRouteImport.update({
+  id: '/quick',
+  path: '/quick',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppScanRoute = AppScanRouteImport.update({
+  id: '/scan',
+  path: '/scan',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSessionRoute = AppSessionRouteImport.update({
+  id: '/session',
+  path: '/session',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppStockBuyRoute = AppStockBuyRouteImport.update({
+  id: '/stock-buy',
+  path: '/stock-buy',
   getParentRoute: () => AppRoute,
 } as any)
 const AppBakiIndexRoute = AppBakiIndexRouteImport.update({
@@ -116,19 +111,9 @@ const AppBakiIndexRoute = AppBakiIndexRouteImport.update({
   path: '/baki/',
   getParentRoute: () => AppRoute,
 } as any)
-const AppProductsBulkAddRoute = AppProductsBulkAddRouteImport.update({
-  id: '/products/bulk-add',
-  path: '/products/bulk-add',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppProductsAddRoute = AppProductsAddRouteImport.update({
-  id: '/products/add',
-  path: '/products/add',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppProductsIdRoute = AppProductsIdRouteImport.update({
-  id: '/products/$id',
-  path: '/products/$id',
+const AppBakiCustomerIdRoute = AppBakiCustomerIdRouteImport.update({
+  id: '/baki/$customerId',
+  path: '/baki/$customerId',
   getParentRoute: () => AppRoute,
 } as any)
 const AppHistorySessionIdRoute = AppHistorySessionIdRouteImport.update({
@@ -136,9 +121,24 @@ const AppHistorySessionIdRoute = AppHistorySessionIdRouteImport.update({
   path: '/$sessionId',
   getParentRoute: () => AppHistoryRoute,
 } as any)
-const AppBakiCustomerIdRoute = AppBakiCustomerIdRouteImport.update({
-  id: '/baki/$customerId',
-  path: '/baki/$customerId',
+const AppProductsIndexRoute = AppProductsIndexRouteImport.update({
+  id: '/products/',
+  path: '/products/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProductsIdRoute = AppProductsIdRouteImport.update({
+  id: '/products/$id',
+  path: '/products/$id',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProductsAddRoute = AppProductsAddRouteImport.update({
+  id: '/products/add',
+  path: '/products/add',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppProductsBulkAddRoute = AppProductsBulkAddRouteImport.update({
+  id: '/products/bulk-add',
+  path: '/products/bulk-add',
   getParentRoute: () => AppRoute,
 } as any)
 
@@ -295,18 +295,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/forgot-password': {
-      id: '/forgot-password'
-      path: '/forgot-password'
-      fullPath: '/forgot-password'
-      preLoaderRoute: typeof ForgotPasswordRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/auth': {
-      id: '/auth'
-      path: '/auth'
-      fullPath: '/auth'
-      preLoaderRoute: typeof AuthRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_app': {
@@ -316,74 +309,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_app/stock-buy': {
-      id: '/_app/stock-buy'
-      path: '/stock-buy'
-      fullPath: '/stock-buy'
-      preLoaderRoute: typeof AppStockBuyRouteImport
-      parentRoute: typeof AppRoute
+    '/forgot-password': {
+      id: '/forgot-password'
+      path: '/forgot-password'
+      fullPath: '/forgot-password'
+      preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/_app/session': {
-      id: '/_app/session'
-      path: '/session'
-      fullPath: '/session'
-      preLoaderRoute: typeof AppSessionRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/scan': {
-      id: '/_app/scan'
-      path: '/scan'
-      fullPath: '/scan'
-      preLoaderRoute: typeof AppScanRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/quick': {
-      id: '/_app/quick'
-      path: '/quick'
-      fullPath: '/quick'
-      preLoaderRoute: typeof AppQuickRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/purchases': {
-      id: '/_app/purchases'
-      path: '/purchases'
-      fullPath: '/purchases'
-      preLoaderRoute: typeof AppPurchasesRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/history': {
-      id: '/_app/history'
-      path: '/history'
-      fullPath: '/history'
-      preLoaderRoute: typeof AppHistoryRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/dashboard': {
-      id: '/_app/dashboard'
-      path: '/dashboard'
-      fullPath: '/dashboard'
-      preLoaderRoute: typeof AppDashboardRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/cash': {
-      id: '/_app/cash'
-      path: '/cash'
-      fullPath: '/cash'
-      preLoaderRoute: typeof AppCashRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/banking': {
-      id: '/_app/banking'
-      path: '/banking'
-      fullPath: '/banking'
-      preLoaderRoute: typeof AppBankingRouteImport
+    '/_app/b2b': {
+      id: '/_app/b2b'
+      path: '/b2b'
+      fullPath: '/b2b'
+      preLoaderRoute: typeof AppB2bRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/balances': {
@@ -393,18 +337,67 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBalancesRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/b2b': {
-      id: '/_app/b2b'
-      path: '/b2b'
-      fullPath: '/b2b'
-      preLoaderRoute: typeof AppB2bRouteImport
+    '/_app/banking': {
+      id: '/_app/banking'
+      path: '/banking'
+      fullPath: '/banking'
+      preLoaderRoute: typeof AppBankingRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/products/': {
-      id: '/_app/products/'
-      path: '/products'
-      fullPath: '/products/'
-      preLoaderRoute: typeof AppProductsIndexRouteImport
+    '/_app/cash': {
+      id: '/_app/cash'
+      path: '/cash'
+      fullPath: '/cash'
+      preLoaderRoute: typeof AppCashRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/dashboard': {
+      id: '/_app/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof AppDashboardRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/history': {
+      id: '/_app/history'
+      path: '/history'
+      fullPath: '/history'
+      preLoaderRoute: typeof AppHistoryRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/purchases': {
+      id: '/_app/purchases'
+      path: '/purchases'
+      fullPath: '/purchases'
+      preLoaderRoute: typeof AppPurchasesRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/quick': {
+      id: '/_app/quick'
+      path: '/quick'
+      fullPath: '/quick'
+      preLoaderRoute: typeof AppQuickRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/scan': {
+      id: '/_app/scan'
+      path: '/scan'
+      fullPath: '/scan'
+      preLoaderRoute: typeof AppScanRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/session': {
+      id: '/_app/session'
+      path: '/session'
+      fullPath: '/session'
+      preLoaderRoute: typeof AppSessionRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/stock-buy': {
+      id: '/_app/stock-buy'
+      path: '/stock-buy'
+      fullPath: '/stock-buy'
+      preLoaderRoute: typeof AppStockBuyRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/baki/': {
@@ -414,25 +407,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppBakiIndexRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/products/bulk-add': {
-      id: '/_app/products/bulk-add'
-      path: '/products/bulk-add'
-      fullPath: '/products/bulk-add'
-      preLoaderRoute: typeof AppProductsBulkAddRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/products/add': {
-      id: '/_app/products/add'
-      path: '/products/add'
-      fullPath: '/products/add'
-      preLoaderRoute: typeof AppProductsAddRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/products/$id': {
-      id: '/_app/products/$id'
-      path: '/products/$id'
-      fullPath: '/products/$id'
-      preLoaderRoute: typeof AppProductsIdRouteImport
+    '/_app/baki/$customerId': {
+      id: '/_app/baki/$customerId'
+      path: '/baki/$customerId'
+      fullPath: '/baki/$customerId'
+      preLoaderRoute: typeof AppBakiCustomerIdRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/history/$sessionId': {
@@ -442,11 +421,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppHistorySessionIdRouteImport
       parentRoute: typeof AppHistoryRoute
     }
-    '/_app/baki/$customerId': {
-      id: '/_app/baki/$customerId'
-      path: '/baki/$customerId'
-      fullPath: '/baki/$customerId'
-      preLoaderRoute: typeof AppBakiCustomerIdRouteImport
+    '/_app/products/': {
+      id: '/_app/products/'
+      path: '/products'
+      fullPath: '/products/'
+      preLoaderRoute: typeof AppProductsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/products/$id': {
+      id: '/_app/products/$id'
+      path: '/products/$id'
+      fullPath: '/products/$id'
+      preLoaderRoute: typeof AppProductsIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/products/add': {
+      id: '/_app/products/add'
+      path: '/products/add'
+      fullPath: '/products/add'
+      preLoaderRoute: typeof AppProductsAddRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/products/bulk-add': {
+      id: '/_app/products/bulk-add'
+      path: '/products/bulk-add'
+      fullPath: '/products/bulk-add'
+      preLoaderRoute: typeof AppProductsBulkAddRouteImport
       parentRoute: typeof AppRoute
     }
   }
