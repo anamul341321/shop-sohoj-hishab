@@ -1,4 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { useEffect } from "react";
+import { registerOfflineApp } from "@/lib/offline/pwa-register";
 import {
   Outlet,
   Link,
@@ -82,6 +84,9 @@ function RootShell({ children }: { children: React.ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  useEffect(() => {
+    registerOfflineApp();
+  }, []);
   return (
     <QueryClientProvider client={queryClient}>
       <Outlet />

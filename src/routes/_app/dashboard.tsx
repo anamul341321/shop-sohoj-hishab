@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Package, ArrowDownCircle, ArrowUpCircle, Wallet, LogOut, TrendingUp, Plus, Store, Square, ShoppingCart, ScanLine, History, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import { PROVIDERS, providerLabel } from "@/lib/providers";
+import { FullExportCard } from "@/components/FullExportCard";
 
 export const Route = createFileRoute("/_app/dashboard")({
   component: Dashboard,
@@ -193,6 +194,8 @@ function Dashboard() {
           </div>
         </Card>
       )}
+
+      <FullExportCard businessName={user?.user_metadata?.business_name || user?.user_metadata?.full_name} />
 
       <div>
         <h2 className="text-sm font-semibold mb-2 text-muted-foreground">দ্রুত কাজ</h2>
