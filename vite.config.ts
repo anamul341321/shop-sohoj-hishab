@@ -20,8 +20,10 @@ export default defineConfig({
       injectRegister: null,
       manifest: false, // public/manifest.webmanifest is linked from __root
       filename: "sw.js",
+      outDir: "dist/client",
       devOptions: { enabled: false },
       workbox: {
+        globDirectory: "dist/client",
         globPatterns: ["**/*.{js,css,woff2,png,svg,ico,webmanifest}"],
         maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         navigateFallback: null,
