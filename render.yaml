@@ -1,0 +1,24 @@
+# Render-এর জন্য এক-ক্লিক সাজানোর ফাইল
+# (New → Blueprint বেছে নিলে Render এই ফাইল পড়ে নিজেই সব বসিয়ে দিয)
+services:
+  - type: web
+    name: bizbook
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm install && npx vite build -c vite.config.render.ts
+    startCommand: node .output/server/index.mjs
+    healthCheckPath: /dashboard
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: VITE_SUPABASE_URL
+        sync: false
+      - key: VITE_SUPABASE_PUBLISHABLE_KEY
+        sync: false
+      - key: VITE_SUPABASE_PROJECT_ID
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_PUBLISHABLE_KEY
+        sync: false
